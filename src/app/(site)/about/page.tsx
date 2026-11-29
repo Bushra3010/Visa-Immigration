@@ -33,7 +33,10 @@ const SUPPORT = [
   "Document translation and verification",
   "Pre-departure counselling",
   "Travel insurance",
-  "Forex assistance",
+  // Not IATA-accredited ourselves: tickets are issued by authorised partners, who are not named publicly.
+  "Air ticketing support through authorised airline ticketing partners",
+  // Forex is supplied by Thomas Cook (an RBI-authorised dealer), not by NewVisa.
+  "Forex through our tie-up with Thomas Cook (India) Ltd, an RBI-authorised foreign exchange dealer",
 ];
 
 /**
@@ -45,7 +48,6 @@ const CREDENTIALS: { icon: typeof BadgeCheck; title: string; text: string; verif
   { icon: BadgeCheck, title: "MSME registered", text: `Udyam ${site.business.udyam}`, verified: true, evidence: "Udyam registration number" },
   { icon: Building2, title: "GST registered", text: `GSTIN ${site.business.gstin}`, verified: true, evidence: "GSTIN" },
   { icon: Award, title: "GeM verified", text: "Verified seller on the Government e-Marketplace", verified: false },
-  { icon: Globe, title: "IATA approved", text: "Recognised by the International Air Transport Association", verified: false },
   { icon: Handshake, title: "B2B partnerships", text: "Ties across education and travel partners", verified: false },
 ];
 

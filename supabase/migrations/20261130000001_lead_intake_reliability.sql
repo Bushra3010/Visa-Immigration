@@ -40,6 +40,9 @@ alter table public.lead_intake_failures enable row level security;
 
 -- Inserts come from the server (service role). CRM users who can create leads
 -- see and resolve the queue; nobody else can read it.
+-- Drop-then-create so the migration can be re-run safely.
+drop policy if exists lead_intake_failures_crm_read on public.lead_intake_failures;
+drop policy if exists lead_intake_failures_crm_resolve on public.lead_intake_failures;
 create policy lead_intake_failures_crm_read on public.lead_intake_failures for select
   using (public.crm_can('leads.create') or public.has_role(array['super_admin', 'immigration_admin']::public.app_role[]));
 create policy lead_intake_failures_crm_resolve on public.lead_intake_failures for update

@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/site/cta-band";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/primitives";
 import { Container } from "@/components/ui/primitives";
+import { OFFICIAL_SOURCES, PROCESSING_NOTE } from "@/lib/content/official-sources";
 import { getContent } from "@/lib/content/store";
 import { site } from "@/lib/site";
 
@@ -34,9 +35,11 @@ const SECTIONS = [
   { id: "requirements", label: "Requirements" },
   { id: "documents", label: "Required documents" },
   { id: "process", label: "Application process" },
-  { id: "processing", label: "Processing information" },
+  { id: "fees", label: "Fees & charges" },
+  { id: "processing", label: "Processing times" },
   { id: "notes", label: "Important notes" },
   { id: "faqs", label: "FAQs" },
+  { id: "official", label: "Official sources" },
 ];
 
 export default async function VisaServicePage({ params }: PageProps<"/visa/[slug]">) {
@@ -81,8 +84,8 @@ export default async function VisaServicePage({ params }: PageProps<"/visa/[slug
           { label: service.title },
         ]}
       >
-        <ButtonLink href={`/eligibility?${query}`} variant="accent" size="lg">Check eligibility</ButtonLink>
-        <ButtonLink href={`/consultation?${query}`} variant="secondary" size="lg">Book consultation</ButtonLink>
+        <ButtonLink href={`/eligibility?${query}`} variant="accent" size="lg">Check My Eligibility</ButtonLink>
+        <ButtonLink href={`/consultation?${query}`} variant="secondary" size="lg">Book a Consultation</ButtonLink>
       </PageHero>
       <Container className="grid gap-10 py-8 lg:grid-cols-[1fr_280px]">
         <article>
@@ -113,19 +116,39 @@ export default async function VisaServicePage({ params }: PageProps<"/visa/[slug
               ))}
             </ol>
           </ContentSection>
-          <ContentSection id="processing" title="Estimated processing information"><p>{service.processing}</p></ContentSection>
+          <ContentSection id="fees" title="Fees & charges">
+            <ul className="space-y-3">
+              <li><strong className="text-ink">Government charges</strong> — visa, application, biometrics and visa-centre fees are set by the authorities, change from time to time and are paid to them. Check the official fee page below for current amounts.</li>
+              <li><strong className="text-ink">NewVisa professional charges</strong> — quoted in writing for your case, separately from government charges and with GST shown, before any work starts. See our <Link href="/refund-policy" className="font-medium text-brand-700 underline">refund &amp; cancellation policy</Link>.</li>
+            </ul>
+          </ContentSection>
+          <ContentSection id="processing" title="Indicative processing times">
+            <p>{service.processing}</p>
+            <p role="note" className="mt-3 rounded-lg border border-gold-300 bg-gold-100 px-4 py-3 text-sm text-ink">{PROCESSING_NOTE}</p>
+          </ContentSection>
           <ContentSection id="notes" title="Important notes">
             <Notice tone="warning"><ul className="list-disc space-y-1 pl-5">{service.notes.map((n) => <li key={n}>{n}</li>)}</ul></Notice>
           </ContentSection>
           <ContentSection id="faqs" title="Frequently asked questions"><FaqList faqs={service.faqs} /></ContentSection>
+          <ContentSection id="official" title="Official sources">
+            {country && OFFICIAL_SOURCES[country.slug]?.length ? (
+              <ul className="space-y-2">
+                {OFFICIAL_SOURCES[country.slug].map((o) => (
+                  <li key={o.href}><a href={o.href} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 underline">{o.label}<span className="sr-only"> (opens in a new tab)</span></a></li>
+                ))}
+              </ul>
+            ) : (
+              <p>Your counsellor will share the relevant official government links during your consultation.</p>
+            )}
+          </ContentSection>
         </article>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <TableOfContents items={SECTIONS} />
-          <div className="rounded-xl bg-accent-50 p-4">
+          <div className="rounded-xl bg-brand-50 p-4">
             <p className="font-semibold text-ink">Check if you qualify</p>
             <p className="mt-1 text-sm text-ink-soft">Free assessment, reviewed by a counsellor.</p>
-            <ButtonLink href={`/eligibility?${query}`} variant="accent" size="sm" className="mt-3 w-full">Check eligibility</ButtonLink>
-            <ButtonLink href={`/consultation?${query}`} variant="secondary" size="sm" className="mt-2 w-full">Book consultation</ButtonLink>
+            <ButtonLink href={`/eligibility?${query}`} variant="primary" size="sm" className="mt-3 w-full">Check My Eligibility</ButtonLink>
+            <ButtonLink href={`/consultation?${query}`} variant="secondary" size="sm" className="mt-2 w-full">Book a Consultation</ButtonLink>
           </div>
           {country && <Link href={`/countries/${country.slug}`} className="block text-sm text-brand-600 hover:underline">← All {country.name} options</Link>}
         </aside>

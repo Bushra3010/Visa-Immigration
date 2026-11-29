@@ -21,41 +21,41 @@ export const metadata: Metadata = {
 
 const container = "mx-auto w-full max-w-7xl px-4 sm:px-8";
 
-// Marketing figures from the approved design — confirm before launch.
+/* Verifiable facts only — unsubstantiated numbers were removed (Change Brief §6). */
 const HERO_STATS: { icon: LucideIcon; value: string; label: string }[] = [
-  { icon: Globe, value: "150+", label: "Countries Covered" },
-  { icon: Users, value: "50K+", label: "Happy Travelers" },
-  { icon: BadgeCheck, value: "99%", label: "Success Rate" },
-  { icon: Headset, value: "24/7", label: "Expert Support" },
+  { icon: Users, value: "Since 2014", label: "Guiding clients" },
+  { icon: BadgeCheck, value: "MSME", label: "Udyam registered" },
+  { icon: Globe, value: "New Delhi", label: "Office in Rohini" },
+  { icon: Headset, value: "Mon–Sat", label: "Counsellor support" },
 ];
 
 const TRUST: { icon: LucideIcon; title: string; lines: [string, string] }[] = [
-  { icon: ShieldCheck, title: "Trusted & Reliable", lines: ["Trusted by 50K+", "travelers worldwide"] },
-  { icon: Globe, title: "Global Presence", lines: ["150+ countries", "visa assistance"] },
-  { icon: Headset, title: "Expert Guidance", lines: ["From start to", "visa approval"] },
-  { icon: LockKeyhole, title: "Secure Process", lines: ["100% secure &", "confidential"] },
+  { icon: ShieldCheck, title: "Honest advice", lines: ["No outcome is ever", "promised or implied"] },
+  { icon: Globe, title: "Major destinations", lines: ["Canada, UK, Australia,", "USA, Europe and more"] },
+  { icon: Headset, title: "Dedicated counsellor", lines: ["From assessment to", "the authority's decision"] },
+  { icon: LockKeyhole, title: "Secure documents", lines: ["Private client portal,", "never ordinary email"] },
 ];
 
 /* Customer journey (PRD §13.1), summarised. */
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: ClipboardList, title: "Check Eligibility", text: "Select your destination and check visa requirements" },
   { icon: CloudUpload, title: "Submit Documents", text: "Upload documents and provide required details" },
-  { icon: CreditCard, title: "Make Payment", text: "Secure payment through multiple options" },
-  { icon: FileText, title: "Get Your Visa", text: "Track your application and receive your visa" },
+  { icon: CreditCard, title: "Agree Charges", text: "Government fees and our charges quoted separately, in writing" },
+  { icon: FileText, title: "Track Your Case", text: "Follow your application online until the authority decides" },
 ];
 
 const WHY: { icon: LucideIcon; title: string; lines: [string, string]; tone: string }[] = [
   { icon: ShieldCheck, title: "Secure & Confidential", lines: ["Your data is safe", "and confidential"], tone: "bg-brand-50 text-brand-600" },
-  { icon: MessageCircleMore, title: "Dedicated Support", lines: ["A dedicated counsellor", "for your case"], tone: "bg-orange-50 text-orange-500" },
-  { icon: FileText, title: "End-to-End Assistance", lines: ["From documentation to", "visa in hand"], tone: "bg-blue-50 text-blue-600" },
-  { icon: Zap, title: "Faster Processing", lines: ["Complete files,", "fewer delays"], tone: "bg-violet-50 text-violet-600" },
+  { icon: MessageCircleMore, title: "Dedicated Support", lines: ["A dedicated counsellor", "for your case"], tone: "bg-accent-50 text-accent-600" },
+  { icon: FileText, title: "End-to-End Assistance", lines: ["From documentation to", "the final decision"], tone: "bg-brand-50 text-brand-700" },
+  { icon: Zap, title: "Checked Files", lines: ["Documents reviewed", "before submission"], tone: "bg-accent-50 text-accent-600" },
 ];
 
 const ASSURANCES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: ShieldCheck, title: "SSL Encrypted", text: "Your information is safe" },
-  { icon: CreditCard, title: "Secure Payments", text: "Multiple payment options" },
-  { icon: RefreshCcw, title: "Easy Refund Policy", text: "Terms & conditions apply" },
-  { icon: Mail, title: "Instant Updates", text: "Stay updated via email & WhatsApp" },
+  { icon: CreditCard, title: "Receipts for Every Payment", text: "Charges agreed in writing first" },
+  { icon: RefreshCcw, title: "Clear Refund Policy", text: "Published on our website" },
+  { icon: Mail, title: "Case Updates", text: "Milestones in your client portal" },
 ];
 
 
@@ -74,8 +74,8 @@ export default async function ImmigrationPage() {
         <div className={`relative ${container} grid gap-10 pb-8 pt-12 lg:grid-cols-[640px_1fr] lg:pb-8 lg:pt-12`}>
           <div className="text-white">
             <p className="text-[13px] font-semibold uppercase tracking-wide text-brand-200">Visa &amp; Immigration Consultancy</p>
-            <h1 className="mt-4 text-[40px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[52px]">Your Journey Abroad<br />Starts Here</h1>
-            <p className="mt-4 text-[18px] leading-relaxed text-white/95">Expert guidance. Simplified process.<br />Hassle-free visa experience.</p>
+            <h1 className="mt-4 text-[40px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[52px]">Visa &amp; Immigration Services</h1>
+            <p className="mt-4 text-[18px] leading-relaxed text-white/95">Study, work, visitor, residency and investment visas —<br className="hidden sm:block" /> strategically guided from assessment to decision.</p>
             <div className="mt-6">
               <VisaFinder countries={countryOptions} categories={categoryOptions} />
             </div>

@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight, Briefcase, Building2, CalendarDays, CircleCheck, FileCheck2, FileText, GraduationCap, Headset, Hourglass, House,
-  Search, ShieldCheck, Timer, UserRound, Users, BadgeCheck, type LucideIcon,
+  ArrowRight, Briefcase, Building2, CalendarDays, CircleCheck, ExternalLink, FileCheck2, FileText, GraduationCap, Hourglass, House,
+  Landmark, LockKeyhole, Receipt, Scale, Search, UserRound, UserRoundCheck, Users, BadgeCheck, type LucideIcon,
 } from "lucide-react";
 import { SkylineArt } from "@/components/immigration/skyline-art";
 import { WavingFlag } from "@/components/immigration/waving-flag";
 import { FaqList, JsonLd, faqJsonLd } from "@/components/site/content-blocks";
 import { getContent } from "@/lib/content/store";
-import { site } from "@/lib/site";
+import { APPLICATION_STEPS, OFFICIAL_SOURCES, PROCESSING_NOTE } from "@/lib/content/official-sources";
+import { site, telHref } from "@/lib/site";
 
 // Countries added in the CMS after the build render on first visit.
 export const dynamicParams = true;
@@ -31,27 +32,25 @@ export async function generateMetadata({ params }: PageProps<"/countries/[slug]"
   };
 }
 
-/* Section order follows PRD §6.1. */
+/* Same structure on every country page (Change Brief §3). */
 const SECTIONS = [
-  { id: "why", label: "Why" },
-  { id: "options", label: "Immigration options" },
-  { id: "work", label: "Work opportunities" },
-  { id: "study", label: "Study options" },
-  { id: "pr", label: "Permanent Residency" },
-  { id: "family", label: "Family sponsorship" },
-  { id: "visitor", label: "Visitor visa" },
-  { id: "eligibility", label: "Eligibility" },
-  { id: "documents", label: "Required documents" },
-  { id: "processing", label: "Processing information" },
+  { id: "why", label: "Overview" },
+  { id: "options", label: "Visa categories" },
+  { id: "eligibility", label: "Eligibility & applicant profile" },
+  { id: "documents", label: "Document checklist" },
+  { id: "steps", label: "Application steps" },
+  { id: "fees", label: "Fees & charges" },
+  { id: "processing", label: "Processing times" },
   { id: "faqs", label: "FAQs" },
+  { id: "official", label: "Official sources" },
 ];
 
-// Marketing claims from the approved design — confirm before launch.
+/** Verifiable service commitments only — no speed or availability claims (Change Brief §6). */
 const FEATURES: { icon: LucideIcon; title: string; lines: [string, string] }[] = [
-  { icon: ShieldCheck, title: "Secure & Reliable", lines: ["Your data is safe", "and confidential."] },
-  { icon: Users, title: "Expert Guidance", lines: ["Advice from experienced", "immigration counsellors."] },
-  { icon: Timer, title: "Faster Processing", lines: ["Streamlined process for", "quicker results."] },
-  { icon: Headset, title: "24/7 Support", lines: ["We're here to help you", "at every step."] },
+  { icon: Scale, title: "Honest advice", lines: ["No outcome is ever", "promised or implied."] },
+  { icon: Receipt, title: "Transparent charges", lines: ["Government and service", "fees shown separately."] },
+  { icon: UserRoundCheck, title: "Dedicated counsellor", lines: ["One named counsellor", "for your case."] },
+  { icon: LockKeyhole, title: "Secure documents", lines: ["Private client portal,", "never ordinary email."] },
 ];
 
 function optionIcon(title: string): LucideIcon {
@@ -142,15 +141,15 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
                 <li aria-current="page" className="font-semibold text-white">{country.name}</li>
               </ol>
             </nav>
-            <p className="mt-8 text-[13px] font-semibold uppercase tracking-wide text-brand-200">Study. Work. Settle</p>
+            <p className="mt-8 text-[13px] font-semibold uppercase tracking-wide text-gold-300">Study · Work · Visit · Settle</p>
             <h1 className="mt-3 text-[40px] font-bold leading-tight tracking-[-0.02em] sm:text-[48px]">{country.name} Immigration</h1>
             <p className="mt-4 max-w-[440px] text-[16.5px] leading-relaxed text-white/95">{country.tagline}</p>
             <div className="mt-7 flex flex-wrap gap-4">
               <Link href={`/eligibility${q()}`} className="flex h-[46px] items-center gap-2.5 rounded-md border border-white/40 bg-brand-600 px-5 text-[15px] font-semibold hover:bg-brand-700">
-                <CalendarDays className="size-5" strokeWidth={1.8} /> Check Eligibility
+                <CalendarDays className="size-5" strokeWidth={1.8} /> Check My Eligibility
               </Link>
               <Link href={`/consultation${q()}`} className="flex h-[46px] items-center gap-2.5 rounded-md bg-white px-5 text-[15px] font-semibold text-ink hover:bg-white/90">
-                <CalendarDays className="size-5" strokeWidth={1.8} /> Book Consultation
+                <CalendarDays className="size-5" strokeWidth={1.8} /> Book a Consultation
               </Link>
             </div>
           </div>
@@ -162,7 +161,8 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 pb-10 pt-10 sm:px-8 lg:grid-cols-[1fr_300px] lg:gap-12">
         <article>
           <section id="why" aria-labelledby="why-heading" className={divider}>
-            <SectionTitle id="why">Why {country.name}?</SectionTitle>
+            <SectionTitle id="why">{country.name} at a glance</SectionTitle>
+            <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{country.tagline}</p>
             <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {country.why.map((w) => (
                 <li key={w} className="flex gap-3 text-[14px] text-ink"><CircleCheck className="size-5 shrink-0 text-brand-600" strokeWidth={1.7} />{w}</li>
@@ -171,7 +171,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
           </section>
 
           <section id="options" aria-labelledby="options-heading" className={divider}>
-            <SectionTitle id="options">Immigration Options</SectionTitle>
+            <SectionTitle id="options">Visa categories</SectionTitle>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2">
               {country.immigrationOptions.map((o) => {
                 const Icon = optionIcon(o.title);
@@ -192,33 +192,34 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
             </ul>
           </section>
 
-          <section id="work" aria-labelledby="work-heading" className={divider}>
-            <SectionTitle id="work">Work opportunities</SectionTitle>
+          <section id="work" aria-labelledby="work-heading" className="scroll-mt-28 border-b border-line pb-8">
+            <h3 id="work-heading" className="text-[17px] font-bold text-ink">Work opportunities</h3>
             <InfoCard icon={Briefcase} text={country.work} link={{ href: `/eligibility${q("work")}`, label: `Explore work options in ${country.name}` }} decoration />
           </section>
 
-          <section id="study" aria-labelledby="study-heading" className={divider}>
-            <SectionTitle id="study">Study options</SectionTitle>
+          <section id="study" aria-labelledby="study-heading" className="scroll-mt-28 border-b border-line pb-8">
+            <h3 id="study-heading" className="text-[17px] font-bold text-ink">Study options</h3>
             <InfoCard icon={GraduationCap} text={country.study} link={{ href: `/eligibility${q("student")}`, label: `Check study visa eligibility` }} />
           </section>
 
-          <section id="pr" aria-labelledby="pr-heading" className={divider}>
-            <SectionTitle id="pr">Permanent Residency</SectionTitle>
+          <section id="pr" aria-labelledby="pr-heading" className="scroll-mt-28 border-b border-line pb-8">
+            <h3 id="pr-heading" className="text-[17px] font-bold text-ink">Permanent Residency</h3>
             <InfoCard icon={House} text={country.permanentResidency} link={{ href: `/eligibility${q("permanent-residency")}`, label: "Check PR eligibility" }} />
           </section>
 
-          <section id="family" aria-labelledby="family-heading" className={divider}>
-            <SectionTitle id="family">Family sponsorship</SectionTitle>
+          <section id="family" aria-labelledby="family-heading" className="scroll-mt-28 border-b border-line pb-8">
+            <h3 id="family-heading" className="text-[17px] font-bold text-ink">Family sponsorship</h3>
             <InfoCard icon={Users} text={country.family} link={{ href: `/consultation${q("family")}`, label: "Talk to a family immigration counsellor" }} />
           </section>
 
-          <section id="visitor" aria-labelledby="visitor-heading" className={divider}>
-            <SectionTitle id="visitor">Visitor visa</SectionTitle>
+          <section id="visitor" aria-labelledby="visitor-heading" className="scroll-mt-28 border-b border-line pb-8">
+            <h3 id="visitor-heading" className="text-[17px] font-bold text-ink">Visitor visa</h3>
             <InfoCard icon={UserRound} text={country.visitor} link={{ href: `/eligibility${q("visitor")}`, label: "Check visitor visa eligibility" }} />
           </section>
 
           <section id="eligibility" aria-labelledby="eligibility-heading" className={divider}>
-            <SectionTitle id="eligibility">Eligibility</SectionTitle>
+            <SectionTitle id="eligibility">Eligibility &amp; applicant profile</SectionTitle>
+            <p className="mt-3 text-[14.5px] text-ink-soft">General requirements that commonly apply. The exact criteria depend on the visa category and are confirmed against the official source for your case.</p>
             <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {country.eligibility.map((e) => (
                 <li key={e} className="flex gap-3 text-[14px] text-ink"><CircleCheck className="size-5 shrink-0 text-brand-600" strokeWidth={1.7} />{e}</li>
@@ -227,7 +228,8 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
           </section>
 
           <section id="documents" aria-labelledby="documents-heading" className={divider}>
-            <SectionTitle id="documents">Required documents</SectionTitle>
+            <SectionTitle id="documents">Document checklist</SectionTitle>
+            <p className="mt-3 text-[14.5px] text-ink-soft">A typical starting checklist. Your counsellor gives you a personalised list; upload documents only through your secure client portal.</p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {country.documents.map((d) => (
                 <li key={d} className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-[14px] shadow-sm">
@@ -237,14 +239,69 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
             </ul>
           </section>
 
+          <section id="steps" aria-labelledby="steps-heading" className={divider}>
+            <SectionTitle id="steps">Application steps</SectionTitle>
+            <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+              {APPLICATION_STEPS.map((st, i) => (
+                <li key={st.title} className="flex gap-4 rounded-lg border border-line bg-white p-4 shadow-sm">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">{i + 1}</span>
+                  <span><span className="block text-[14.5px] font-semibold text-ink">{st.title}</span><span className="mt-1 block text-[13.5px] text-ink-soft">{st.text}</span></span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section id="fees" aria-labelledby="fees-heading" className={divider}>
+            <SectionTitle id="fees">Fees &amp; charges</SectionTitle>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg border border-line bg-white p-5 shadow-sm">
+                <p className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Landmark className="size-5 text-brand-700" strokeWidth={1.7} /> Government charges</p>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
+                  Visa and application fees, biometrics and any visa-centre charges are set by the {country.name} authorities or their official partners, change from time to time,
+                  and are paid to them. Check the current amounts on the official fee pages linked below.
+                </p>
+              </div>
+              <div className="rounded-lg border border-line bg-white p-5 shadow-sm">
+                <p className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Receipt className="size-5 text-brand-700" strokeWidth={1.7} /> NewVisa professional charges</p>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
+                  Our service charges depend on the visa category and the support you choose. They are quoted in writing, separately from government charges and with GST
+                  shown, before any work starts. See our <Link href="/refund-policy" className="font-semibold text-brand-700 hover:underline">refund &amp; cancellation policy</Link>.
+                </p>
+              </div>
+            </div>
+          </section>
+
           <section id="processing" aria-labelledby="processing-heading" className={divider}>
-            <SectionTitle id="processing">Processing information</SectionTitle>
+            <SectionTitle id="processing">Processing times</SectionTitle>
             <InfoCard icon={Hourglass} text={country.processing} />
+            <p role="note" className="mt-4 rounded-lg border border-gold-300 bg-gold-100 px-4 py-3 text-[13.5px] text-ink">{PROCESSING_NOTE}</p>
           </section>
 
           <section id="faqs" aria-labelledby="faqs-heading" className={divider}>
             <SectionTitle id="faqs">Frequently asked questions</SectionTitle>
             <div className="mt-5"><FaqList faqs={country.faqs} /></div>
+          </section>
+
+          <section id="official" aria-labelledby="official-heading" className={divider}>
+            <SectionTitle id="official">Official sources</SectionTitle>
+            <p className="mt-3 text-[14.5px] text-ink-soft">Requirements, fees and timelines change. Always confirm them on the official government website before you apply.</p>
+            {(OFFICIAL_SOURCES[country.slug] ?? []).length > 0 ? (
+              <ul className="mt-4 space-y-2">
+                {OFFICIAL_SOURCES[country.slug].map((o) => (
+                  <li key={o.href}>
+                    <a href={o.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-brand-700 hover:underline">
+                      {o.label} <ExternalLink className="size-4" aria-hidden /><span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-[14.5px] text-ink-soft">Your counsellor will share the relevant official government links for {country.name} during your consultation.</p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={`/consultation${q()}`} className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700"><CalendarDays className="size-4" /> Book a Consultation</Link>
+              <Link href={`/eligibility${q()}`} className="inline-flex h-11 items-center gap-2 rounded-lg px-5 text-[14.5px] font-semibold text-ink ring-1 ring-line hover:bg-white">Check My Eligibility</Link>
+            </div>
           </section>
         </article>
 
@@ -269,12 +326,12 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
 
           <div className="rounded-lg bg-brand-50/80 p-5">
             <p className="text-[16px] font-semibold text-ink">Talk to a {country.name} specialist</p>
-            <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">Get personalized advice on the best option for you.</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">Get personalised advice on the options that fit your profile.</p>
             <Link href={`/consultation${q()}`} className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-700 bg-white px-4 py-2 text-[14px] font-semibold text-brand-700 hover:bg-brand-50">
               <CalendarDays className="size-4" strokeWidth={1.8} /> Book a Consultation
             </Link>
             <p className="mt-4 text-[14px] text-ink-soft">
-              or Call us: <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-brand-700">{site.contact.phone}</a>
+              or Call us: <a href={telHref} data-track-location="country_sidebar" className="font-semibold text-brand-700">{site.contact.phone}</a>
             </p>
           </div>
         </aside>

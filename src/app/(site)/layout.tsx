@@ -1,13 +1,15 @@
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { MobileTabBar } from "@/components/site/mobile-tab-bar";
+import { FloatingContact } from "@/components/site/floating-contact";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main id="main" className="flex-1">{children}</main>
       <SiteFooter />
+      <FloatingContact />
       <MobileTabBar />
     </>
   );

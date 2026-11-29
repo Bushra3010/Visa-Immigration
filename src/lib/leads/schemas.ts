@@ -5,7 +5,11 @@ const optionalText = (max = 120) => z.string().trim().max(max).optional().or(z.l
 const optionalNumber = (min: number, max: number) =>
   z.union([z.literal(""), z.coerce.number().min(min).max(max)]).optional().transform((v) => (v === "" ? undefined : v));
 
-/** 7-step eligibility assessment (PRD §6.4). Each step validates independently. */
+/**
+ * Guided eligibility assessment (PRD §6.4, Change Brief §4). Collects only what
+ * initial screening needs; each step validates independently. Financial details
+ * are no longer asked on the website — counsellors cover them in consultation.
+ */
 export const eligibilitySteps = {
   personal: z.object({
     fullName: z.string().trim().min(2, "Enter your full name").max(120),
@@ -15,6 +19,7 @@ export const eligibilitySteps = {
       const age = (Date.now() - new Date(d).getTime()) / (365.25 * 86_400_000);
       return age >= 14 && age <= 100;
     }, "Enter a valid date of birth"),
+    nationality: z.string().trim().min(2, "Enter your nationality").max(80),
     countryOfResidence: z.string().trim().min(2, "Enter your country of residence").max(80),
   }),
   destination: z.object({
@@ -43,9 +48,10 @@ export const eligibilitySteps = {
     writing: optionalNumber(0, 120),
     speaking: optionalNumber(0, 120),
   }),
+  /** Legacy step kept for older payloads; not shown in the form. */
   financial: z.object({
-    annualIncome: z.string().trim().min(1, "Choose an income range"),
-    availableFunds: z.string().trim().min(1, "Choose a funds range"),
+    annualIncome: optionalText(40),
+    availableFunds: optionalText(40),
     sponsorship: optionalText(300),
   }),
   consent: z.object({
@@ -54,7 +60,7 @@ export const eligibilitySteps = {
 } as const;
 
 export type EligibilityStepKey = keyof typeof eligibilitySteps;
-export const ELIGIBILITY_STEP_ORDER: EligibilityStepKey[] = ["personal", "destination", "education", "work", "language", "financial", "consent"];
+export const ELIGIBILITY_STEP_ORDER: EligibilityStepKey[] = ["personal", "destination", "education", "work", "language", "consent"];
 
 export const eligibilitySchema = z.object({
   personal: eligibilitySteps.personal,
@@ -62,7 +68,7 @@ export const eligibilitySchema = z.object({
   education: eligibilitySteps.education,
   work: eligibilitySteps.work,
   language: eligibilitySteps.language,
-  financial: eligibilitySteps.financial,
+  financial: eligibilitySteps.financial.optional(),
   consent: eligibilitySteps.consent,
 });
 export type EligibilityInput = z.infer<typeof eligibilitySchema>;
@@ -89,6 +95,7 @@ export const enquirySchema = z.object({
   mobile: phone,
   country: optionalText(),
   message: z.string().trim().min(10, "Tell us a little more (10+ characters)").max(2000),
+  consent: z.literal("on", { message: "Please accept the privacy notice to send your enquiry" }),
 });
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 

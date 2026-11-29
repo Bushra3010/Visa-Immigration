@@ -1,16 +1,22 @@
 import { CrmShell } from "@/components/crm/shell";
-import { requireCrm } from "@/lib/crm/auth";
+import { can, requireCrm } from "@/lib/crm/auth";
 import { todayBounds } from "@/lib/crm/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function CrmAppLayout({ children }: { children: React.ReactNode }) {
   const viewer = await requireCrm();
   const supabase = await createClient();
-  const { count } = await supabase
-    .from("crm_follow_ups")
-    .select("id", { count: "exact", head: true })
-    .eq("assigned_to", viewer.id)
-    .eq("status", "pending")
-    .lt("due_at", todayBounds().end.toISOString());
-  return <CrmShell viewer={viewer} counts={{ followUps: count ?? 0 }}>{children}</CrmShell>;
+  const [{ count }, intake] = await Promise.all([
+    supabase
+      .from("crm_follow_ups")
+      .select("id", { count: "exact", head: true })
+      .eq("assigned_to", viewer.id)
+      .eq("status", "pending")
+      .lt("due_at", todayBounds().end.toISOString()),
+    // Website submissions that didn't reach the CRM (Change Brief §5 "CRM rule").
+    can(viewer, "leads.create")
+      ? supabase.from("lead_intake_failures").select("id", { count: "exact", head: true }).is("resolved_at", null)
+      : Promise.resolve({ count: 0 }),
+  ]);
+  return <CrmShell viewer={viewer} counts={{ followUps: count ?? 0, intakeFailures: intake.count ?? 0 }}>{children}</CrmShell>;
 }

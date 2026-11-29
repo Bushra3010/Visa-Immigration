@@ -68,7 +68,7 @@ export const COUNTRIES: Country[] = [
     name: "Canada",
     isoCode: "CA",
     region: "North America",
-    tagline: "Study, work and settle in one of the world's most welcoming immigration destinations.",
+    tagline: "Study, work and settle in Canada through its established economic, study and family immigration programmes.",
     why: ["Well-established economic immigration programs", "Pathways from study and work to permanent residence", "High quality of life and public services", "Diverse, multicultural communities"],
     immigrationOptions: [
       { title: "Permanent Residency (Express Entry)", description: "Points-based selection for skilled workers.", visaSlug: "canada-pr" },

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  BarChart3, Briefcase, CalendarClock, ClipboardList, FileCheck2, FileText, KanbanSquare, LayoutDashboard,
+  BarChart3, Briefcase, TriangleAlert, CalendarClock, ClipboardList, FileCheck2, FileText, KanbanSquare, LayoutDashboard,
   Menu, Receipt, ScrollText, Settings, ShieldCheck, UserCog, Users, Wallet, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const ICONS = {
   dashboard: LayoutDashboard, leads: Users, pipeline: KanbanSquare, followups: CalendarClock, customers: Briefcase,
   applications: ClipboardList, documents: FileCheck2, payments: Wallet, expenses: Receipt, reports: BarChart3,
-  users: UserCog, roles: ShieldCheck, settings: Settings, audit: ScrollText, file: FileText,
+  users: UserCog, roles: ShieldCheck, settings: Settings, audit: ScrollText, file: FileText, alert: TriangleAlert,
 } as const;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean; badge?: number };

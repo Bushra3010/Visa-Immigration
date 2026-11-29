@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Libre_Baskerville, Lato } from "next/font/google";
+import { Analytics } from "@/components/site/analytics";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -13,13 +14,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — Visa & Immigration`, template: `%s | ${site.name}` },
   description: site.description,
-  openGraph: { siteName: site.name, type: "website" },
+  openGraph: { siteName: site.name, type: "website", locale: "en_IN" },
+  // Google Search Console ownership check (Change Brief §9); set the token from Search Console → Settings → Ownership.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${lato.variable} ${libre.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col bg-white font-sans">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

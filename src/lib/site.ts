@@ -1,12 +1,15 @@
 export const site = {
   name: "NewVisa Global Odyssey",
-  tagline: "Your Journey Abroad Starts Here",
+  tagline: "Your Global Journey. Strategically Guided.",
   description:
-    "Immigration & visa consultancy — check your eligibility, talk to a counsellor, upload documents and track your application in one place.",
+    "Delhi-based visa and immigration consultancy for study, work, visitor, residency and investment visas — check your eligibility, book a consultation and track your case online.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   contact: {
     email: "newvisallp@gmail.com",
     phone: "+91 81300 91200",
+    /** WhatsApp chat number (international format). Confirm it is registered on WhatsApp Business. */
+    whatsapp: "+91 81300 91200",
+    hours: "Monday to Saturday, 10:00 am – 7:00 pm IST",
     address: {
       lines: ["B-7/172, Ground Floor", "Rohini Sector 17"],
       city: "New Delhi",
@@ -34,3 +37,11 @@ export const site = {
 
 /** Single-line postal address, e.g. for the footer. */
 export const siteAddress = [...site.contact.address.lines, `${site.contact.address.city} ${site.contact.address.postalCode}`].join(", ");
+
+/** tel: link for the main phone number. */
+export const telHref = `tel:${site.contact.phone.replace(/\s/g, "")}`;
+
+/** wa.me chat link with an optional pre-filled message. */
+export function whatsappHref(message = "Hello NewVisa, I'd like help with a visa enquiry.") {
+  return `https://wa.me/${site.contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+}

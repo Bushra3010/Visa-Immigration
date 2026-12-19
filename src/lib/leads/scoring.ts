@@ -26,7 +26,7 @@ export function scoreEligibility(input: EligibilityInput): EligibilityOutcome {
   score += QUALIFICATION_POINTS[input.education.highestQualification] ?? 5;
   score += Math.min(input.work.totalExperienceYears ?? 0, 8) * 2;
   if (input.language.testType !== "none" && input.language.overallScore !== undefined) score += 14;
-  score += FUNDS_POINTS[input.financial.availableFunds] ?? 0;
+  score += FUNDS_POINTS[input.financial?.availableFunds ?? ""] ?? 0;
 
   score = Math.min(100, Math.round(score));
   const status = score >= 60 ? "likely_eligible" : score >= 30 ? "needs_review" : "not_eligible";

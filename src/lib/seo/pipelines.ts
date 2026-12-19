@@ -135,9 +135,8 @@ export const PIPELINES: Record<Pipeline, PipelineConfig> = {
 
 export const PIPELINE_KEYS = Object.keys(PIPELINES) as Pipeline[];
 
-/** Marketing attribution captured from the landing URL (brief §12: CRM source capture). */
-export const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"] as const;
-export type Attribution = Partial<Record<(typeof ATTRIBUTION_KEYS)[number], string>>;
+/** Campaign parameters (utm_*, gclid, fbclid) captured by <Attribution /> on every public form. */
+export type Attribution = Record<string, string | undefined>;
 
 /** Maps attribution onto the CRM lead-source option keys (crm_options kind "lead_source"). */
 export function leadSourceFor(a: Attribution): string {

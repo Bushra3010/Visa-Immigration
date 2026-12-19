@@ -3,21 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronDown, List, X } from "lucide-react";
+import { ChevronDown, List, MessageCircle, Phone, X } from "lucide-react";
+import { site, telHref, whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { useMe } from "./account-actions";
+import { AccountActions } from "./account-actions";
 import type { NavGroup } from "./nav-config";
 
-const BREAKPOINTS = {
-  xl: { nav: "hidden xl:block", toggle: "xl:hidden", gap: "gap-4 2xl:gap-8", item: "px-3 text-[15px]" },
-  lg: { nav: "hidden lg:block", toggle: "lg:hidden", gap: "gap-0 xl:gap-3", item: "px-2 text-[13.5px] xl:px-3 xl:text-[15px]" },
-} as const;
+const isActive = (pathname: string, href?: string) => !!href && (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-export function MainNav({ groups, breakpoint = "xl", mobileTop = 72 }: { groups: NavGroup[]; breakpoint?: keyof typeof BREAKPOINTS; mobileTop?: number }) {
-  const bp = BREAKPOINTS[breakpoint];
+export function MainNav({ groups, mobileTop = 72 }: { groups: NavGroup[]; mobileTop?: number }) {
   const pathname = usePathname();
-  const me = useMe();
-  const accountHref = me?.signedIn ? me.accountHref : null;
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -34,7 +29,11 @@ export function MainNav({ groups, breakpoint = "xl", mobileTop = 72 }: { groups:
     const onClick = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) setOpen(null);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      setMobileOpen(false);
+    };
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -43,28 +42,38 @@ export function MainNav({ groups, breakpoint = "xl", mobileTop = 72 }: { groups:
     };
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  const item = "whitespace-nowrap rounded-md px-2.5 py-2 text-[14.5px] font-semibold text-ink hover:text-brand-600 2xl:px-3 2xl:text-[15px]";
+
   return (
     <>
-      <nav ref={navRef} aria-label="Primary" className={bp.nav}>
-        <ul className={cn("flex items-center", bp.gap)}>
+      <nav ref={navRef} aria-label="Primary" className="hidden xl:block">
+        <ul className="flex items-center gap-0.5 2xl:gap-2">
           {groups.map((g) =>
             g.items ? (
               <li key={g.label} className="relative">
                 <button
                   type="button"
                   aria-expanded={open === g.label}
+                  aria-controls={`menu-${g.label}`}
                   onClick={() => setOpen(open === g.label ? null : g.label)}
-                  className={cn("flex items-center gap-1 whitespace-nowrap rounded-md py-2 font-medium text-ink hover:text-brand-600", bp.item)}
+                  className={cn("flex items-center gap-1", item, g.items.some((i) => isActive(pathname, i.href)) && "text-brand-600")}
                 >
                   {g.label}
                   <ChevronDown className={cn("size-4 transition-transform", open === g.label && "rotate-180")} />
                 </button>
                 {open === g.label && (
-                  <ul className="absolute left-0 top-full mt-1 w-64 rounded-xl border border-line bg-white p-2 shadow-lg">
-                    {g.items.map((item) => (
-                      <li key={item.href}>
-                        <Link href={item.href} className="block rounded-md px-3 py-2 text-sm text-ink-soft hover:bg-brand-50 hover:text-brand-700">
-                          {item.label}
+                  <ul id={`menu-${g.label}`} className="absolute left-0 top-full mt-1 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-line bg-white p-2 shadow-lg">
+                    {g.items.map((i) => (
+                      <li key={i.href}>
+                        <Link href={i.href} aria-current={pathname === i.href ? "page" : undefined} className="block rounded-md px-3 py-2 text-sm text-ink-soft hover:bg-brand-50 hover:text-brand-700">
+                          {i.label}
                         </Link>
                       </li>
                     ))}
@@ -72,14 +81,15 @@ export function MainNav({ groups, breakpoint = "xl", mobileTop = 72 }: { groups:
                 )}
               </li>
             ) : (
-              <li key={g.label}>
+              <li key={g.label} className={g.highlight ? "ml-1.5" : undefined}>
                 <Link
                   href={g.href!}
-                  className={cn(
-                    "whitespace-nowrap rounded-md py-2 font-medium text-ink hover:text-brand-600",
-                    bp.item,
-                    pathname === g.href && "text-brand-600",
-                  )}
+                  aria-current={isActive(pathname, g.href) ? "page" : undefined}
+                  className={
+                    g.highlight
+                      ? "inline-flex whitespace-nowrap rounded-lg bg-brand-600 px-4 py-2.5 text-[14.5px] font-semibold text-white shadow-sm hover:bg-brand-700"
+                      : cn(item, isActive(pathname, g.href) && "text-brand-600")
+                  }
                 >
                   {g.label}
                 </Link>
@@ -89,23 +99,16 @@ export function MainNav({ groups, breakpoint = "xl", mobileTop = 72 }: { groups:
         </ul>
       </nav>
 
-      <div className={cn("ml-auto flex items-center gap-3 md:gap-5", bp.toggle)}>
-        <span className="rounded-full bg-sage-100 px-3 py-1.5 text-[11px] font-bold tracking-wide text-pine-800 md:hidden" aria-label="Currency INR, language English">INR · EN</span>
-        <Link
-          href="/dashboard/notifications"
-          aria-label={me?.signedIn && me.unreadNotifications > 0 ? `Notifications, ${me.unreadNotifications} unread` : "Notifications"}
-          className="relative hidden p-1 text-ink md:block"
-        >
-          <Bell className="size-7" strokeWidth={1.6} />
-          {me?.signedIn && me.unreadNotifications > 0 && (
-            <span aria-hidden className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-brand-600 ring-2 ring-white" />
-          )}
+      <div className="ml-auto flex items-center gap-2 xl:hidden">
+        <Link href="/eligibility" className="hidden rounded-lg bg-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white sm:inline-flex">
+          Check My Eligibility
         </Link>
         <button
           type="button"
-          className="grid size-11 place-items-center rounded-full bg-sage-100 text-pine-800 md:size-12 md:bg-brand-50 md:text-ink"
+          className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <X className="size-6" strokeWidth={1.8} /> : <List className="size-6" strokeWidth={1.8} />}
@@ -113,30 +116,44 @@ export function MainNav({ groups, breakpoint = "xl", mobileTop = 72 }: { groups:
       </div>
 
       {mobileOpen && (
-        <div className={cn("fixed inset-x-0 bottom-0 z-40 overflow-y-auto border-t border-line bg-white px-4 pb-8", bp.toggle)} style={{ top: mobileTop }}>
-          {groups.map((g) => (
-            <div key={g.label} className="border-b border-line py-3">
-              {g.items ? (
-                <>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">{g.label}</p>
-                  <ul className="mt-2 grid grid-cols-2 gap-1">
-                    {g.items.map((item) => (
-                      <li key={item.href}>
-                        <Link href={item.href} className="block rounded-md py-1.5 text-sm text-ink-soft">{item.label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <Link href={g.href!} className="block text-sm font-medium text-ink">{g.label}</Link>
-              )}
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 z-50 overflow-y-auto border-t border-line bg-white px-4 pb-28 xl:hidden" style={{ top: mobileTop }}>
+          <nav aria-label="Mobile">
+            {groups.filter((g) => !g.highlight).map((g) => (
+              <div key={g.label} className="border-b border-line py-3">
+                {g.items ? (
+                  <details>
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[15px] font-semibold text-ink">
+                      {g.label} <ChevronDown className="size-4" />
+                    </summary>
+                    <ul className="mt-1 grid grid-cols-2 gap-x-3">
+                      {g.items.map((i) => (
+                        <li key={i.href}>
+                          <Link href={i.href} className="flex min-h-11 items-center text-sm text-ink-soft">{i.label}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <Link href={g.href!} aria-current={isActive(pathname, g.href) ? "page" : undefined} className="flex min-h-11 items-center text-[15px] font-semibold text-ink">
+                    {g.label}
+                  </Link>
+                )}
+              </div>
+            ))}
+          </nav>
+          <div className="mt-5 grid gap-3">
+            <Link href="/eligibility" className="rounded-lg bg-brand-600 py-3.5 text-center font-semibold text-white">Check My Eligibility</Link>
+            <Link href="/consultation" className="rounded-lg bg-gold-400 py-3.5 text-center font-semibold text-ink">Book a Consultation</Link>
+            <AccountActions className="justify-center py-3" />
+            <div className="grid grid-cols-2 gap-3">
+              <a href={telHref} data-track-location="mobile_menu" className="flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-ink ring-1 ring-line">
+                <Phone className="size-4" /> Call
+              </a>
+              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" data-track-location="mobile_menu" className="flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-ink ring-1 ring-line">
+                <MessageCircle className="size-4" /> WhatsApp
+              </a>
             </div>
-          ))}
-          <div className="mt-4 grid gap-2">
-            <Link href="/eligibility" className="rounded-lg bg-brand-600 py-3 text-center font-medium text-white">Check eligibility</Link>
-            <Link href={accountHref ?? "/login"} className="rounded-lg py-3 text-center font-medium text-ink ring-1 ring-line">
-              {accountHref ? "My account" : "Login / Register"}
-            </Link>
+            <p className="text-center text-xs text-muted">{site.contact.hours}</p>
           </div>
         </div>
       )}

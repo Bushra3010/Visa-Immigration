@@ -13,35 +13,39 @@
   --color-muted: #6b7686;
   --color-line: #e3e7ee;
   --color-surface: #ffffff;
-  --color-canvas: #f6f7fa;
+  --color-canvas: #f6f8f7;
 
-  /* Brand green (matches the NewVisa logo) */
-  --color-brand-50: #edf7f0;
-  --color-brand-100: #d4ecdb;
-  --color-brand-200: #a9d8b6;
-  --color-brand-500: #2a8a47;
-  --color-brand-600: #1e7036; /* Primary — dark emerald green (brand brief) */
-  --color-brand-700: #175a2b;
-  --color-brand-900: #0e3520;
+  /* NewVisa brand (Change Brief §7): dark emerald green #1E7036, metallic gold #C5A253, white. */
+  --color-brand-50: #eef6f0;
+  --color-brand-100: #d3e9d9;
+  --color-brand-200: #a8d3b4;
+  --color-brand-500: #2a8a46;
+  --color-brand-600: #1e7036;
+  --color-brand-700: #185c2c;
+  --color-brand-900: #0d3319;
 
-  /* Links and secondary actions: same green family as the brand (high contrast on white) */
-  --color-accent-50: #edf7f0;
-  --color-accent-500: #1e7036;
-  --color-accent-600: #175a2b;
-
-  /* Metallic gold — premium highlights only (borders, icons, badges); never body text on white */
+  /* Metallic gold: decorative highlights and gold buttons (dark text on gold). */
+  --color-gold-100: #f6efdc;
+  --color-gold-300: #dcc48a;
+  --color-gold-400: #c5a253;
+  --color-gold-500: #b08d3d;
+  /* Used by the CRM billing screens. */
   --color-gold-50: #faf5e8;
   --color-gold-200: #e8d8ae;
-  --color-gold-500: #c5a253;
   --color-gold-700: #8a6d2b;
 
-  /* Phone design palette */
-  --color-pine-900: #173f33;
-  --color-pine-800: #1d4a3c;
-  --color-pine-600: #3a7a5f;
-  --color-sage-200: #cfe0d4;
-  --color-sage-100: #e3ece5;
-  --color-sage-50: #f3f6f2;
+  /* Accent = gold family. 500/600 are darkened so gold text passes WCAG AA on white. */
+  --color-accent-50: #faf6ea;
+  --color-accent-500: #86671d;
+  --color-accent-600: #6c5317;
+
+  /* Phone palette, mapped onto the brand greens so every screen shares one system. */
+  --color-pine-900: #0f3a1c;
+  --color-pine-800: #1e7036;
+  --color-pine-600: #2a8a46;
+  --color-sage-200: #cfe3d4;
+  --color-sage-100: #e4efe7;
+  --color-sage-50: #f4f8f5;
 
   --color-success: #1a7f4b;
   --color-warning: #b7791f;

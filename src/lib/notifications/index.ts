@@ -15,6 +15,8 @@ export type Template =
   | "consultation_requested"
   | "consultation_counsellor_alert"
   | "enquiry_received"
+  | "lead_intake_failed"
+  | "lead_unassigned"
   | "document_requested"
   | "application_updated"
   | "payment_confirmed"

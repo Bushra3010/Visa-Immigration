@@ -1,18 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
-import { Field, Input, Select, Textarea } from "@/components/ui/fields";
+import { Field, Input, Select } from "@/components/ui/fields";
 import { Notice } from "@/components/ui/primitives";
+import { track } from "@/lib/analytics";
 import { fieldErrorsFrom, idleState } from "@/lib/forms";
 import { submitEligibility } from "@/lib/leads/actions";
-import {
-  FUNDS_OPTIONS, INCOME_OPTIONS, LANGUAGE_TEST_OPTIONS, OBJECTIVE_OPTIONS, QUALIFICATION_OPTIONS, type Option,
-} from "@/lib/leads/options";
+import { LANGUAGE_TEST_OPTIONS, OBJECTIVE_OPTIONS, QUALIFICATION_OPTIONS, type Option } from "@/lib/leads/options";
 import { ELIGIBILITY_STEP_ORDER, eligibilitySteps, type EligibilityStepKey } from "@/lib/leads/schemas";
 import { cn } from "@/lib/utils";
+import { Attribution, PrivacyNotice } from "./form-extras";
 import { Honeypot } from "./honeypot";
 import { SuccessPanel } from "./success-panel";
 
@@ -44,6 +44,12 @@ export function EligibilityForm({ countryOptions, defaultCountry, defaultObjecti
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, formAction, pending] = useActionState(submitEligibility, idleState);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (state.status === "success" && !state.data?.demo) track("eligibility_submit", { reference: state.data?.reference, country: values.destination.preferredCountry });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per server response
+  }, [state]);
 
   // If the server rejects a field from an earlier step, jump back to that step.
   const [seenState, setSeenState] = useState(state);
@@ -58,18 +64,26 @@ export function EligibilityForm({ countryOptions, defaultCountry, defaultObjecti
 
   if (state.status === "success") {
     return (
-      <SuccessPanel title="Thank you — your assessment is submitted" reference={state.data?.reference} demo={state.data?.demo}>
-        <p>A counsellor will review your profile and contact you shortly. You can speed things up by booking a consultation now.</p>
+      <SuccessPanel title="Thank you — your assessment is submitted" reference={state.data?.reference} demo={state.data?.demo} queued={state.data?.queued}>
+        <p>
+          A counsellor will review your answers and contact you, usually within one working day. Any guidance you receive at this stage is
+          preliminary: it is not a confirmation of eligibility, and visa decisions are made only by the relevant government authority.
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={`/consultation?country=${values.destination.preferredCountry}`} className={buttonClass("accent")}>Book consultation</Link>
+          <Link href={`/consultation?country=${values.destination.preferredCountry}`} className={buttonClass("primary")}>Book a consultation</Link>
           <Link href="/register" className={buttonClass("secondary")}>Create account to track progress</Link>
         </div>
       </SuccessPanel>
     );
   }
 
-  const set = (name: string, value: string) =>
+  const set = (name: string, value: string) => {
+    if (!started.current) {
+      started.current = true;
+      track("eligibility_start", { step: key });
+    }
     setValues((v) => ({ ...v, [key]: { ...v[key], [name]: value } }));
+  };
 
   function validateStep() {
     const result = eligibilitySteps[key].safeParse(values[key]);
@@ -141,6 +155,7 @@ export function EligibilityForm({ countryOptions, defaultCountry, defaultObjecti
         noValidate
       >
         <Honeypot />
+        <Attribution />
         <input type="hidden" name="payload" value={JSON.stringify(values)} />
         <p className="text-sm text-muted">Step {step + 1} of {ELIGIBILITY_STEP_ORDER.length}</p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
@@ -157,6 +172,7 @@ export function EligibilityForm({ countryOptions, defaultCountry, defaultObjecti
               {text("email", "Email", { type: "email", required: true, autoComplete: "email" })}
               {text("mobile", "Mobile number", { type: "tel", required: true, autoComplete: "tel", placeholder: "+91 98765 43210" })}
               {text("dateOfBirth", "Date of birth", { type: "date", required: true, autoComplete: "bday" })}
+              {text("nationality", "Nationality", { required: true, placeholder: "Indian" })}
               {text("countryOfResidence", "Country of residence", { required: true, autoComplete: "country-name", placeholder: "India" })}
             </>
           )}
@@ -164,7 +180,7 @@ export function EligibilityForm({ countryOptions, defaultCountry, defaultObjecti
             <>
               {select("preferredCountry", "Preferred country", countryOptions, true)}
               {text("preferredCity", "Preferred city (optional)")}
-              {select("objective", "Immigration objective", OBJECTIVE_OPTIONS, true)}
+              {select("objective", "Visa category", OBJECTIVE_OPTIONS, true)}
             </>
           )}
           {key === "education" && (
@@ -201,33 +217,26 @@ export function EligibilityForm({ countryOptions, defaultCountry, defaultObjecti
               )}
             </>
           )}
-          {key === "financial" && (
-            <>
-              {select("annualIncome", "Approximate annual income", INCOME_OPTIONS, true)}
-              {select("availableFunds", "Available funds", FUNDS_OPTIONS, true)}
-              <Field label="Sponsorship information (optional)" htmlFor="sponsorship" className="sm:col-span-2" hint="E.g. parents or employer sponsoring your studies or move.">
-                <Textarea id="sponsorship" rows={3} value={values.financial.sponsorship ?? ""} onChange={(e) => set("sponsorship", e.target.value)} />
-              </Field>
-            </>
-          )}
           {key === "consent" && (
             <div className="space-y-4 sm:col-span-2">
               <dl className="grid gap-2 rounded-xl bg-canvas p-4 text-sm sm:grid-cols-2">
                 <div><dt className="text-muted">Name</dt><dd className="font-medium">{values.personal.fullName}</dd></div>
                 <div><dt className="text-muted">Email</dt><dd className="font-medium">{values.personal.email}</dd></div>
                 <div><dt className="text-muted">Destination</dt><dd className="font-medium">{countryOptions.find((c) => c.value === values.destination.preferredCountry)?.label}</dd></div>
-                <div><dt className="text-muted">Objective</dt><dd className="font-medium">{OBJECTIVE_OPTIONS.find((o) => o.value === values.destination.objective)?.label}</dd></div>
+                <div><dt className="text-muted">Visa category</dt><dd className="font-medium">{OBJECTIVE_OPTIONS.find((o) => o.value === values.destination.objective)?.label}</dd></div>
               </dl>
+              <PrivacyNotice purpose="review your eligibility" />
               <label className="flex gap-3 text-sm text-ink-soft">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4 accent-brand-600"
+                  className="mt-0.5 size-4 shrink-0 accent-brand-600"
                   checked={values.consent.consent === "on"}
                   onChange={(e) => set("consent", e.target.checked ? "on" : "")}
                   aria-invalid={Boolean(errorFor("consent"))}
                 />
                 <span>
-                  I agree that my details may be used to assess my eligibility and contact me about immigration services. I understand this assessment is indicative and not a visa decision.
+                  I agree that NewVisa may use these details to review my eligibility and contact me about immigration services. I understand
+                  that any result is preliminary guidance only — it does not confirm eligibility, approval or a visa outcome.
                 </span>
               </label>
               {errorFor("consent") && <p className="text-xs text-danger">{errorFor("consent")}</p>}

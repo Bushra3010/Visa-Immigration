@@ -9,7 +9,9 @@ import { crmLogout } from "@/lib/crm/actions/auth";
 import { Avatar } from "./blocks";
 import { MobileNav, Sidebar, type NavGroup } from "./nav";
 
-export function navFor(viewer: CrmViewer, counts: { followUps: number }): NavGroup[] {
+export type CrmCounts = { followUps: number; intakeFailures?: number };
+
+export function navFor(viewer: CrmViewer, counts: CrmCounts): NavGroup[] {
   const groups: NavGroup[] = [
     { label: "Overview", items: [{ href: "/crm", label: "Dashboard", icon: "dashboard", exact: true }] },
     {
@@ -19,6 +21,7 @@ export function navFor(viewer: CrmViewer, counts: { followUps: number }): NavGro
         can(viewer, "pipeline.view") && can(viewer, "leads.view") && { href: "/crm/pipeline", label: "Pipeline", icon: "pipeline" },
         { href: "/crm/follow-ups", label: "Follow-ups & Tasks", icon: "followups", badge: counts.followUps },
         can(viewer, "whatsapp.view") && { href: "/crm/whatsapp", label: "WhatsApp", icon: "whatsapp" },
+        can(viewer, "leads.create") && { href: "/crm/intake", label: "Website intake alerts", icon: "alert", badge: counts.intakeFailures },
       ].filter(Boolean) as NavGroup["items"],
     },
     {
@@ -75,7 +78,7 @@ function UserFooter({ viewer }: { viewer: CrmViewer }) {
   );
 }
 
-export function CrmShell({ viewer, counts, children }: { viewer: CrmViewer; counts: { followUps: number }; children: ReactNode }) {
+export function CrmShell({ viewer, counts, children }: { viewer: CrmViewer; counts: CrmCounts; children: ReactNode }) {
   const groups = navFor(viewer, counts);
   return (
     <div className="flex min-h-screen bg-canvas">

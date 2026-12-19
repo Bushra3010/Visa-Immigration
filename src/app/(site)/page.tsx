@@ -1,177 +1,273 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight, Award, BadgeCheck, Briefcase, Building2, CalendarCheck, CalendarDays, Camera, ClipboardCheck, Flag, Globe,
-  GraduationCap, Headset, HeartHandshake, House, IdCard, Mail, MessagesSquare, PlaneTakeoff, Search, ShieldCheck, Users,
+  ArrowRight, Award, BadgeCheck, Briefcase, Building2, CalendarCheck, ClipboardCheck, Clock, FileSearch, GraduationCap,
+  HeartHandshake, House, LockKeyhole, Mail, MapPin, MessageCircle, Phone, Plane, Quote, Receipt, Scale, Send, UserRoundCheck,
   type LucideIcon,
 } from "lucide-react";
-import { DestinationRail } from "@/components/site/destination-rail";
-import { OffersSection } from "@/components/site/offers-section";
-import { TravelSearch } from "@/components/travel/travel-search";
-import { TRAVEL_ENABLED } from "@/lib/features";
+import { CountryFlag } from "@/components/site/country-flag";
+import { FaqList, JsonLd, faqJsonLd } from "@/components/site/content-blocks";
+import { HOME_FAQS, PROCESS_STEPS } from "@/lib/content/home";
 import { getContent } from "@/lib/content/store";
-import { countryPhoto } from "@/lib/content/country-photos";
-import { MobileHome } from "@/components/site/mobile-home";
+import { getTestimonials } from "@/lib/content/testimonials";
+import { site, siteAddress, telHref, whatsappHref } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: `${site.name} — Visa & Immigration Consultancy in Delhi` },
+  description: site.description,
+  alternates: { canonical: "/" },
+};
 
 const HERO_IMAGE = "/Images/Desktop%20View%20Hero%20Section%20Image.webp";
 
-// Marketing figures from the approved design — confirm they are accurate before launch.
-const STATS = [
-  { icon: ShieldCheck, title: "Trusted", lines: ["by 50K+", "Travelers"] },
-  { icon: Globe, title: "150+", lines: ["Countries", "Covered"] },
-  { icon: Headset, title: "Expert", lines: ["Visa", "Counsellors"] },
-  { icon: BadgeCheck, title: "99%", lines: ["Success", "Rate"] },
+/** Study, Work, Visitor, Residency and Investment first (Change Brief §1), then the rest. */
+const SERVICES: { title: string; text: string; href: string; icon: LucideIcon }[] = [
+  { title: "Study visas", text: "Course and country shortlisting, admission paperwork and student visa files.", href: "/study-abroad", icon: GraduationCap },
+  { title: "Work visas", text: "Skilled-worker, job-seeker and employer-sponsored work permit routes.", href: "/work-abroad", icon: Briefcase },
+  { title: "Visitor visas", text: "Tourist, family-visit and short business trips, including Schengen.", href: "/visit-visa", icon: Plane },
+  { title: "Permanent residency", text: "Points-based and skilled migration routes to long-term residence.", href: "/permanent-residency", icon: House },
+  { title: "Business & investment", text: "Investor, entrepreneur and golden-visa programmes.", href: "/business-immigration", icon: Building2 },
+  { title: "Family & dependants", text: "Spouse, partner, child and parent visas.", href: "/family-immigration", icon: HeartHandshake },
 ];
 
-/* Lead-generation CTAs available throughout the site (PRD §6.3). */
-const LEAD_CTAS = [
-  { icon: ShieldCheck, title: "Check Eligibility", sub: "7-step online assessment", href: "/eligibility" },
-  { icon: ClipboardCheck, title: "Get Free Assessment", sub: "Reviewed by a counsellor", badge: "FREE", href: "/eligibility" },
-  { icon: CalendarCheck, title: "Book Consultation", sub: "Phone, video or office", href: "/consultation" },
-  { icon: MessagesSquare, title: "Talk to Counsellor", sub: "Destination specialists", href: "/consultation" },
-  { icon: Mail, title: "Submit Enquiry", sub: "We'll get back to you", href: "/contact" },
+/** Verifiable statements only — no unsubstantiated numbers (Change Brief §6). */
+const TRUST_POINTS = [
+  { icon: BadgeCheck, text: "Registered MSME (Udyam)" },
+  { icon: MapPin, text: "Office in Rohini, New Delhi" },
+  { icon: Award, text: "Guiding clients since 2014" },
+  { icon: ClipboardCheck, text: "Free preliminary assessment" },
 ];
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  student: GraduationCap, work: Briefcase, skilled: Award, visitor: Camera, business: Building2, family: Users,
-  "permanent-residency": House, citizenship: Flag, dependent: HeartHandshake, "job-seeker": Search,
-};
+const WHY: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: Scale, title: "Honest, realistic advice", text: "We explain the routes that genuinely fit your profile — and tell you plainly when one doesn't. No outcome is ever promised." },
+  { icon: Receipt, title: "Transparent charges", text: "Government fees and our professional service charges are always shown separately and confirmed in writing before you start." },
+  { icon: UserRoundCheck, title: "One dedicated counsellor", text: "A named counsellor who knows your case handles your file from first consultation to decision." },
+  { icon: LockKeyhole, title: "Secure document handling", text: "Documents go into a private, access-controlled client portal — never through ordinary email." },
+];
 
-const shell = "mx-auto w-full max-w-[1360px] px-4 xl:px-0";
-const card = "mt-6 rounded-2xl border border-line/70 bg-white px-5 pb-6 pt-5 shadow-[0_2px_16px_rgba(15,27,45,0.06)] sm:px-8";
+const shell = "mx-auto w-full max-w-[1240px] px-4 sm:px-6";
+const eyebrow = "text-[13px] font-bold uppercase tracking-[0.14em] text-accent-500";
+const h2 = "mt-2 text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[34px]";
+
+function SectionHeader({ id, kicker, title, text, action }: { id: string; kicker: string; title: string; text?: string; action?: { href: string; label: string } }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <p className={eyebrow}>{kicker}</p>
+        <h2 id={id} className={h2}>{title}</h2>
+        {text && <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{text}</p>}
+      </div>
+      {action && (
+        <Link href={action.href} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand-700 hover:underline">
+          {action.label} <ArrowRight className="size-4" />
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export default async function HomePage() {
-  const { countries, categories } = await getContent();
-  const featured = ["canada", "australia", "uk", "usa"].flatMap((slug) => countries.filter((c) => c.slug === slug));
-  const mobileDestinations = (featured.length === 4 ? featured : countries.slice(0, 4)).map((c) => ({
-    slug: c.slug, name: c.name, isoCode: c.isoCode, photo: c.image ?? countryPhoto(c.slug),
-  }));
-  return (
-    <>
-    <MobileHome destinations={mobileDestinations} />
-    <div className="hidden bg-[#f2f4f7] pb-10 md:block md:pb-16">
-      <section className="relative">
-        {/* Background grows with the hero copy and continues 72px behind the search card. */}
-        <div className={`relative pb-7 ${TRAVEL_ENABLED ? "md:pb-[72px]" : "md:pb-12"}`}>
-          <div aria-hidden className="absolute inset-0 overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element -- decorative background, SVG or photo */}
-          <img src={HERO_IMAGE} alt="" className="size-full object-cover object-[center_40%]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0d2a2c]/85 via-[#0d2a2c]/45 to-transparent" />
-          </div>
-          <div className={`relative ${shell} pb-5 pt-7 md:pt-[38px]`}>
-          <div className="hidden items-start gap-8 md:grid lg:grid-cols-[1fr_538px]">
-            <div className="text-white">
-              <p className="text-[15px] font-medium uppercase tracking-wide text-white/90">{TRAVEL_ENABLED ? "Visa • Immigration • Travel" : "Visa • Immigration"}</p>
-              <h1 className="mt-3 text-[40px] font-bold leading-[1.1] tracking-[-0.01em] sm:text-[48px]">Your Journey Abroad Starts Here</h1>
-              <p className="mt-3 max-w-[500px] text-[18px] leading-[1.45] text-white/95">
-                {TRAVEL_ENABLED
-                  ? "Explore visa options by country, check your eligibility, work with a dedicated counsellor, and book your flights and hotels — all from one platform."
-                  : "Explore visa options by country, check your eligibility and work with a dedicated counsellor — from your first question to your visa decision."}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-5">
-                <Link href="/immigration" className="flex h-[48px] items-center gap-3 rounded-md border border-white/40 bg-brand-600 px-5 text-[16px] font-semibold hover:bg-brand-700">
-                  <IdCard className="size-5" strokeWidth={1.8} /> Explore Visa &amp; Immigration
-                </Link>
-                {TRAVEL_ENABLED ? (
-                  <Link href="#book" className="flex h-[48px] items-center gap-3 rounded-md bg-white px-5 text-[16px] font-semibold text-ink hover:bg-white/90">
-                    <PlaneTakeoff className="size-5" strokeWidth={1.8} /> Book Flights &amp; Hotels
-                  </Link>
-                ) : (
-                  <Link href="/eligibility" className="flex h-[48px] items-center gap-3 rounded-md bg-white px-5 text-[16px] font-semibold text-ink hover:bg-white/90">
-                    <ClipboardCheck className="size-5" strokeWidth={1.8} /> Get Free Assessment
-                  </Link>
-                )}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-[15px] font-medium">
-                <Link href="/eligibility" className="flex items-center gap-2 hover:underline"><span className="underline underline-offset-2">Check</span> your eligibility <ArrowRight className="size-4" /></Link>
-                <span aria-hidden className="h-5 w-px bg-white/50" />
-                <Link href="/consultation" className="flex items-center gap-2 hover:underline"><CalendarDays className="size-5" strokeWidth={1.6} /> Book a consultation</Link>
-              </div>
-            </div>
+  const [{ countries, countryBySlug }, testimonials] = await Promise.all([getContent(), getTestimonials()]);
 
-            <ul className="hidden grid-cols-4 divide-x divide-line rounded-2xl bg-white px-2 py-6 shadow-lg lg:mt-[86px] lg:grid" aria-label="Why NewVisa">
-              {STATS.map(({ icon: Icon, title, lines }) => (
-                <li key={title} className="flex flex-col items-center px-2 text-center">
-                  <Icon className="size-9 text-brand-600" strokeWidth={1.4} />
-                  <p className="mt-3 text-[16px] font-bold text-ink">{title}</p>
-                  <p className="text-[15px] leading-snug text-ink">{lines[0]}<br />{lines[1]}</p>
+  return (
+    <div className="bg-white">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ProfessionalService",
+          name: site.name,
+          url: site.url,
+          telephone: site.contact.phone,
+          email: site.contact.email,
+          description: site.description,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: site.contact.address.lines.join(", "),
+            addressLocality: site.contact.address.city,
+            postalCode: site.contact.address.postalCode,
+            addressRegion: site.contact.address.state,
+            addressCountry: "IN",
+          },
+          areaServed: "IN",
+          sameAs: [site.social.linkedin, site.social.instagram],
+        }}
+      />
+      <JsonLd data={faqJsonLd(HOME_FAQS)} />
+
+      {/* Hero: headline, one-line scope, two actions — nothing else competing (Change Brief §1). */}
+      <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-brand-900">
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative background photo */}
+        <img src={HERO_IMAGE} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[center_40%] opacity-60" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900 via-brand-900/85 to-brand-900/30" />
+        <div className={`${shell} pb-14 pt-12 sm:pb-20 sm:pt-20`}>
+          <div className="max-w-[640px] text-white">
+            <p className="text-[13px] font-bold uppercase tracking-[0.16em] text-gold-300">Visa &amp; Immigration Consultancy · New Delhi</p>
+            <h1 id="hero-heading" className="mt-4 text-[38px] font-bold leading-[1.08] tracking-[-0.02em] sm:text-[54px]">
+              Your Global Journey.<br />
+              <span className="text-gold-300">Strategically Guided.</span>
+            </h1>
+            <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed text-white/90 sm:text-[19px]">
+              Expert assistance with Study, Work, Visitor, Residency and Investment visas — from your first eligibility check to your final application.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/eligibility" className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-lg bg-gold-400 px-6 text-[16px] font-bold text-ink shadow-sm hover:bg-gold-300">
+                <ClipboardCheck className="size-5" strokeWidth={2} /> Check My Eligibility
+              </Link>
+              <Link href="/consultation" className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-lg border border-white/60 px-6 text-[16px] font-bold text-white hover:bg-white/10">
+                <CalendarCheck className="size-5" strokeWidth={2} /> Book a Consultation
+              </Link>
+            </div>
+            <ul className="mt-9 grid grid-cols-2 gap-x-6 gap-y-3 text-[14px] text-white/90 sm:flex sm:flex-wrap">
+              {TRUST_POINTS.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-2"><Icon className="size-4 shrink-0 text-gold-300" strokeWidth={2} />{text}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Services */}
+      <section aria-labelledby="services-heading" className="py-16 sm:py-20">
+        <div className={shell}>
+          <SectionHeader id="services-heading" kicker="Visa services" title="Guidance for every kind of move" action={{ href: "/visa", label: "All visa services" }} />
+          <ul className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {SERVICES.map(({ title, text, href, icon: Icon }) => (
+              <li key={title}>
+                <Link href={href} className="group flex h-full gap-4 rounded-xl border border-line bg-white p-5 transition-shadow hover:border-brand-200 hover:shadow-md">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><Icon className="size-6" strokeWidth={1.6} /></span>
+                  <span>
+                    <span className="flex items-center gap-1.5 text-[17px] font-bold text-ink group-hover:text-brand-700">{title} <ArrowRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" /></span>
+                    <span className="mt-1 block text-[14.5px] leading-relaxed text-ink-soft">{text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Destinations */}
+      <section aria-labelledby="destinations-heading" className="bg-sage-50 py-16 sm:py-20">
+        <div className={shell}>
+          <SectionHeader id="destinations-heading" kicker="Destinations" title="Where we can help you go" text="Country guides covering visa categories, eligibility, documents, fees and indicative timelines." action={{ href: "/countries", label: "All destinations" }} />
+          <ul className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {countries.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/countries/${c.slug}`} className="group flex h-full items-center gap-3 rounded-xl border border-line bg-white p-4 hover:border-brand-200 hover:shadow-md">
+                  <span className="h-8 w-11 shrink-0 overflow-hidden rounded ring-1 ring-line"><CountryFlag isoCode={c.isoCode} name={c.name} className="size-full" /></span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15.5px] font-bold text-ink group-hover:text-brand-700">{c.name}</span>
+                    <span className="block truncate text-[13px] text-ink-soft">{c.region}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Why NewVisa */}
+      <section aria-labelledby="why-heading" className="py-16 sm:py-20">
+        <div className={shell}>
+          <SectionHeader id="why-heading" kicker="Why NewVisa" title="A consultancy you can check, not just trust" />
+          <ul className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="border-t-2 border-gold-400 pt-5">
+                <Icon className="size-7 text-brand-600" strokeWidth={1.6} />
+                <h3 className="mt-3 text-[17px] font-bold text-ink">{title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">{text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-sm text-ink-soft">
+            {site.business.tradeName} · GSTIN {site.business.gstin} · Udyam {site.business.udyam}.{" "}
+            <Link href="/about" className="font-semibold text-brand-700 hover:underline">More about us</Link>
+          </p>
+        </div>
+      </section>
+
+      {/* Process */}
+      <section aria-labelledby="process-heading" className="bg-brand-900 py-16 text-white sm:py-20">
+        <div className={shell}>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-gold-300">Our process</p>
+              <h2 id="process-heading" className="mt-2 text-[28px] font-bold leading-tight sm:text-[34px]">Assess → Consult → Apply → Track</h2>
+            </div>
+            <Link href="/process" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-gold-300 hover:underline">How it works in detail <ArrowRight className="size-4" /></Link>
+          </div>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS_STEPS.map((s, i) => (
+              <li key={s.key} className="relative">
+                <span className="grid size-11 place-items-center rounded-full bg-gold-400 text-[17px] font-bold text-ink">{i + 1}</span>
+                <h3 className="mt-4 text-[20px] font-bold">{s.title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-white/85">{s.summary}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10">
+            <Link href="/eligibility" className="inline-flex h-12 items-center gap-2 rounded-lg bg-gold-400 px-6 font-bold text-ink hover:bg-gold-300">
+              Start with step 1 — Check My Eligibility <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials: rendered only when genuine, consented testimonials exist. */}
+      {testimonials.length > 0 && (
+        <section aria-labelledby="testimonials-heading" className="py-16 sm:py-20">
+          <div className={shell}>
+            <SectionHeader id="testimonials-heading" kicker="Client stories" title="In our clients' words" text="Shared with each client's permission. Individual results depend on each case and the authority's decision." />
+            <ul className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {testimonials.map((t) => (
+                <li key={t.id} className="flex flex-col rounded-xl border border-line bg-white p-6">
+                  <Quote className="size-7 text-gold-400" />
+                  <blockquote className="mt-3 flex-1 text-[15px] leading-relaxed text-ink">{t.quote}</blockquote>
+                  <p className="mt-4 text-sm font-bold text-ink">{t.authorName}</p>
+                  {t.countrySlug && <p className="text-sm text-ink-soft">{countryBySlug.get(t.countrySlug)?.name ?? t.countrySlug}{t.visaType ? ` · ${t.visaType}` : ""}</p>}
                 </li>
               ))}
             </ul>
           </div>
+        </section>
+      )}
 
+      {/* FAQs */}
+      <section aria-labelledby="faq-heading" className={testimonials.length ? "bg-sage-50 py-16 sm:py-20" : "py-16 sm:py-20"}>
+        <div className={`${shell} grid gap-10 lg:grid-cols-[1fr_1.4fr]`}>
+          <div>
+            <p className={eyebrow}>FAQs</p>
+            <h2 id="faq-heading" className={h2}>Questions people ask us first</h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">Can&apos;t find your answer? <Link href="/faqs" className="font-semibold text-brand-700 hover:underline">See all FAQs</Link> or ask a counsellor.</p>
           </div>
+          <FaqList faqs={HOME_FAQS} />
         </div>
-        {TRAVEL_ENABLED && (
-          <div className={`relative -mt-3 ${shell} md:-mt-[72px]`}>
-            <div id="book" className="scroll-mt-24">
-              <TravelSearch />
-            </div>
-          </div>
-        )}
       </section>
 
-      <div className={shell}>
-        <ul className="mx-auto mt-6 hidden max-w-[1180px] flex-wrap items-stretch rounded-xl bg-white shadow-[0_2px_12px_rgba(15,27,45,0.08)] md:flex lg:flex-nowrap">
-          {LEAD_CTAS.map(({ icon: Icon, title, sub, badge, href }, i) => (
-            <li key={title} className={`flex flex-1 basis-1/2 lg:basis-auto ${i > 0 ? "lg:border-l lg:border-line" : ""}`}>
-              <Link href={href} className="my-2 flex w-full items-center gap-4 px-5 py-2.5 hover:bg-canvas/60">
-                <Icon className="size-7 shrink-0 text-accent-500" strokeWidth={1.4} />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium text-ink">
-                    {title}
-                    {badge && <span className="rounded-full bg-brand-600 px-1.5 py-px text-[9px] font-bold text-white">{badge}</span>}
-                  </span>
-                  <span className="block truncate text-[12px] text-ink-soft">{sub}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        {/* Country selection (PRD §5.2) */}
-        <section aria-labelledby="destinations-heading" className={`${card} hidden md:block`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="destinations-heading" className="text-[28px] font-bold text-ink">Choose Your Destination</h2>
-              <p className="text-[15px] text-ink-soft">Immigration, study, work and visit options by country</p>
+      {/* Contact */}
+      <section aria-labelledby="contact-heading" className="border-t border-line bg-white py-16 sm:py-20">
+        <div className={`${shell} grid gap-10 lg:grid-cols-[1.2fr_1fr]`}>
+          <div>
+            <p className={eyebrow}>Contact</p>
+            <h2 id="contact-heading" className={h2}>Talk to a counsellor</h2>
+            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-soft">
+              Call, WhatsApp or visit our Rohini office. For a detailed answer about your own case, book a consultation.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link href="/consultation" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 font-bold text-white hover:bg-brand-700"><CalendarCheck className="size-5" /> Book a Consultation</Link>
+              <Link href="/contact" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 font-bold text-ink ring-1 ring-line hover:bg-canvas"><Send className="size-5" /> Send an enquiry</Link>
             </div>
-            <Link href="/countries" className="flex items-center gap-2 text-[15px] font-bold text-accent-500">VIEW ALL <ArrowRight className="size-4" /></Link>
           </div>
-          <div className="mt-5">
-            <DestinationRail countries={countries.map((c) => ({ slug: c.slug, name: c.name, region: c.region, isoCode: c.isoCode, photo: c.image ?? countryPhoto(c.slug) }))} />
-          </div>
-        </section>
-
-        {/* Visa category shortcuts (PRD §5.2) */}
-        <section aria-labelledby="categories-heading" className={`${card} hidden md:block`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="categories-heading" className="text-[28px] font-bold text-ink">Find the Right Visa</h2>
-              <p className="text-[15px] text-ink-soft">Browse by visa category</p>
-            </div>
-            <Link href="/visa" className="flex items-center gap-2 text-[15px] font-bold text-accent-500">ALL VISA SERVICES <ArrowRight className="size-4" /></Link>
-          </div>
-          <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {categories.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.slug] ?? IdCard;
-              return (
-                <li key={cat.slug}>
-                  <Link href={`/visa?category=${cat.slug}`} className="group flex h-full flex-col items-center rounded-xl border border-line px-3 py-5 text-center hover:border-brand-200 hover:shadow-md">
-                    <Icon className="size-8 text-brand-600" strokeWidth={1.4} />
-                    <span className="mt-3 text-[15px] font-semibold text-ink group-hover:text-brand-600">{cat.name}</span>
-                    <span className="mt-1 text-[12px] leading-snug text-ink-soft">{cat.description}</span>
-                  </Link>
-                </li>
-              );
-            })}
+          <ul className="grid gap-4 text-[15px]">
+            <li className="flex gap-3"><Phone className="mt-0.5 size-5 shrink-0 text-brand-600" /><span><span className="block font-bold text-ink">Phone</span><a href={telHref} data-track-location="home_contact" className="text-brand-700 hover:underline">{site.contact.phone}</a></span></li>
+            <li className="flex gap-3"><MessageCircle className="mt-0.5 size-5 shrink-0 text-brand-600" /><span><span className="block font-bold text-ink">WhatsApp</span><a href={whatsappHref()} target="_blank" rel="noopener noreferrer" data-track-location="home_contact" className="text-brand-700 hover:underline">Chat with us on WhatsApp</a></span></li>
+            <li className="flex gap-3"><Mail className="mt-0.5 size-5 shrink-0 text-brand-600" /><span><span className="block font-bold text-ink">Email</span><a href={`mailto:${site.contact.email}`} className="text-brand-700 hover:underline">{site.contact.email}</a></span></li>
+            <li className="flex gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-brand-600" /><span><span className="block font-bold text-ink">Office</span>{siteAddress}<br /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${siteAddress}, ${site.contact.address.country}`)}`} target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">Get directions</a></span></li>
+            <li className="flex gap-3"><Clock className="mt-0.5 size-5 shrink-0 text-brand-600" /><span><span className="block font-bold text-ink">Hours</span>{site.contact.hours}</span></li>
+            <li className="flex gap-3"><FileSearch className="mt-0.5 size-5 shrink-0 text-brand-600" /><span className="text-ink-soft">Visa decisions are made solely by the relevant government authorities. NewVisa cannot guarantee any outcome or timeline.</span></li>
           </ul>
-        </section>
-
-        <div className="mt-6">
-          <OffersSection />
         </div>
-      </div>
+      </section>
     </div>
-    </>
   );
 }

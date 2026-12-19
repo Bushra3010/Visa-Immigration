@@ -7,7 +7,7 @@ import { OBJECTIVE_TO_CATEGORY } from "@/lib/leads/schemas";
 
 export const metadata: Metadata = {
   title: "Free Eligibility Assessment",
-  description: "Check your eligibility to study, work, visit or settle abroad with our free 7-step online assessment.",
+  description: "Free, guided eligibility assessment for study, work, visitor, residency and investment visas. A counsellor reviews every submission and gives preliminary guidance.",
   alternates: { canonical: "/eligibility" },
 };
 
@@ -19,7 +19,7 @@ export default async function EligibilityPage({ searchParams }: PageProps<"/elig
 
   return (
     <>
-      <PageHero eyebrow="Free assessment" title="Check your eligibility" description="Takes about 5 minutes. A counsellor reviews every assessment personally." />
+      <PageHero eyebrow="Free assessment" title="Eligibility Assessment" description="Takes about 5 minutes. A counsellor reviews every assessment personally. Results are preliminary guidance, not a visa decision." />
       <Section>
         <Container>
           <EligibilityForm countryOptions={countryOptions} defaultCountry={defaultCountry} defaultObjective={defaultObjective} />

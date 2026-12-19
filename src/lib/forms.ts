@@ -5,6 +5,8 @@ export type FormState<T = unknown> = {
   message?: string;
   fieldErrors?: Record<string, string>;
   data?: T;
+  /** Submitted values echoed back on error so the visitor never has to retype them. */
+  values?: Record<string, string>;
 };
 
 export const idleState = { status: "idle" } as const satisfies FormState;

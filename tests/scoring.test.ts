@@ -6,7 +6,7 @@ const dobForAge = (age: number) => `${new Date().getFullYear() - age}-01-01`;
 
 const input = (overrides: Record<string, Record<string, unknown>> = {}) =>
   eligibilitySchema.parse({
-    personal: { fullName: "Test User", email: "t@example.com", mobile: "+91 98765 43210", dateOfBirth: dobForAge(28), countryOfResidence: "India", ...overrides.personal },
+    personal: { fullName: "Test User", email: "t@example.com", mobile: "+91 98765 43210", dateOfBirth: dobForAge(28), nationality: "Indian", countryOfResidence: "India", ...overrides.personal },
     destination: { preferredCountry: "canada", objective: "pr", ...overrides.destination },
     education: { highestQualification: "masters", ...overrides.education },
     work: { totalExperienceYears: "6", ...overrides.work },
@@ -34,6 +34,25 @@ describe("eligibility", () => {
 
   it("rejects invalid contact details", () => {
     const r = eligibilitySteps.personal.safeParse({ fullName: "A", email: "nope", mobile: "12", dateOfBirth: "", countryOfResidence: "" });
+    expect(r.success).toBe(false);
+  });
+});
+
+describe("eligibility without financial step", () => {
+  it("accepts a submission with no financial details and still scores it", () => {
+    const parsed = eligibilitySchema.parse({
+      personal: { fullName: "Test User", email: "t@example.com", mobile: "+91 98765 43210", dateOfBirth: dobForAge(28), nationality: "Indian", countryOfResidence: "India" },
+      destination: { preferredCountry: "canada", objective: "pr" },
+      education: { highestQualification: "masters" },
+      work: { totalExperienceYears: "6" },
+      language: { testType: "ielts", overallScore: "7.5" },
+      consent: { consent: "on" },
+    });
+    expect(scoreEligibility(parsed).status).toBe("likely_eligible");
+  });
+
+  it("requires nationality", () => {
+    const r = eligibilitySteps.personal.safeParse({ fullName: "Test User", email: "t@example.com", mobile: "+91 98765 43210", dateOfBirth: dobForAge(28), countryOfResidence: "India" });
     expect(r.success).toBe(false);
   });
 });

@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { countries, services } = await getContent();
   const url = (path: string) => `${site.url}${path}`;
-  const staticPages = ["", "/immigration", "/countries", "/visa", "/eligibility", "/consultation", "/about", "/contact", "/faqs"];
+  const staticPages = ["", "/immigration", "/countries", "/visa", "/eligibility", "/consultation", "/process", "/about", "/contact", "/faqs", "/terms", "/privacy", "/refund-policy", "/grievance"];
   return [
     ...staticPages.map((p) => ({ url: url(p), changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     // SEO landing pages are listed only once reviewed against official sources; P1 pages rank highest.

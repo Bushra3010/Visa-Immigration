@@ -7,7 +7,9 @@ import { fieldErrorsFrom, type FormState } from "@/lib/forms";
 import { notify, notifyInApp } from "@/lib/notifications";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { consultationSchema, eligibilitySchema, enquirySchema, OBJECTIVE_TO_CATEGORY } from "./schemas";
+import { landingPage } from "@/lib/seo/landing-pages";
+import { ATTRIBUTION_KEYS, PIPELINES, leadSourceFor, qualificationSummary, type Attribution } from "@/lib/seo/pipelines";
+import { consultationSchema, eligibilitySchema, enquirySchema, landingLeadSchema, OBJECTIVE_TO_CATEGORY } from "./schemas";
 import { scoreEligibility } from "./scoring";
 
 type LeadResult = { reference: string; demo?: boolean };
@@ -208,5 +210,93 @@ export async function submitEnquiry(_prev: FormState<LeadResult>, formData: Form
     return SAVE_FAILED;
   }
   await notify({ template: "enquiry_received", email: input.email, userId: viewer?.id, payload: { reference: lead.code, name: input.fullName } });
+  return { status: "success", data: { reference: lead.code } };
+}
+
+const clip = (v: FormDataEntryValue | null, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/**
+ * Enquiry from an SEO landing page. The page decides the pipeline (never the
+ * client), which sets the CRM visa category used for counsellor routing; the
+ * qualification answers and campaign attribution are stored on the lead.
+ */
+export async function submitLandingLead(_prev: FormState<LeadResult>, formData: FormData): Promise<FormState<LeadResult>> {
+  if (isBot(formData)) return { status: "success", data: { reference: demoReference("LD") } };
+  if (!(await rateLimit("landing", 5, 10 * 60_000)).ok) return TOO_MANY;
+
+  const parsed = landingLeadSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { status: "error", message: "Please review the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error) };
+  }
+  const input = parsed.data;
+  const page = landingPage(input.pagePath);
+  if (!page) return { status: "error", message: "Invalid submission." };
+  const pipeline = PIPELINES[page.pipeline];
+
+  const answers: Record<string, string> = {};
+  for (const field of pipeline.fields) {
+    const value = clip(formData.get(`q_${field.name}`), 160);
+    if (value) answers[field.name] = value;
+  }
+  const attribution: Attribution = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = clip(formData.get(`attr_${key}`), 200);
+    if (value) attribution[key] = value;
+  }
+
+  if (!isSupabaseAdminConfigured()) {
+    console.info("[landing] Supabase not configured — lead not persisted", { email: input.email, page: page.path, pipeline: page.pipeline });
+    return { status: "success", data: { reference: demoReference("LD"), demo: true } };
+  }
+
+  // Pages without a fixed destination ask for one as free text; match it to a CMS country where possible.
+  let destination = page.destination ?? null;
+  if (!destination && answers.destination) {
+    const wanted = answers.destination.toLowerCase();
+    destination = (await getContent()).countries.find((c) => c.name.toLowerCase() === wanted || c.slug === wanted)?.slug ?? null;
+  }
+  const travelDate = /^\d{4}-\d{2}$/.test(answers.travelMonth ?? "") ? `${answers.travelMonth}-01` : null;
+  const details = [
+    `Landing page: ${page.path}`,
+    `Pipeline: ${pipeline.label} → ${pipeline.team}`,
+    qualificationSummary(page.pipeline, answers),
+    input.message && `Message: ${input.message}`,
+  ].filter(Boolean).join("\n");
+
+  const viewer = await getViewer();
+  const { data: lead, error } = await createAdminClient()
+    .from("leads")
+    .insert({
+      user_id: viewer?.id ?? null,
+      full_name: input.fullName,
+      email: input.email.toLowerCase(),
+      mobile: input.mobile,
+      country_of_residence: answers.residence ?? null,
+      destination_country: destination,
+      visa_type: pipeline.visaType,
+      source: leadSourceFor(attribution),
+      campaign_name: attribution.utm_campaign ?? null,
+      purpose_of_travel: answers.purpose ?? null,
+      preferred_travel_date: travelDate,
+      visa_rejection_history: answers.priorRefusal === "Yes" ? "Previous refusal reported on the enquiry form" : null,
+      education_employment: [answers.qualification, answers.occupation ?? answers.occupationStatus, answers.experienceYears && `${answers.experienceYears} yrs experience`].filter(Boolean).join(" · ") || null,
+      additional_requirements: details,
+      assessment: {
+        landing: { page: page.path, pipeline: page.pipeline, team: pipeline.team, answers, attribution, message: input.message },
+        consent: { accepted: true, at: new Date().toISOString() },
+      },
+    })
+    .select("id, code, assigned_counsellor_id")
+    .single();
+  if (error || !lead) {
+    console.error("Failed to create landing-page lead", error);
+    return SAVE_FAILED;
+  }
+
+  await Promise.all([
+    notify({ template: "enquiry_received", email: input.email, userId: viewer?.id, payload: { reference: lead.code, name: input.fullName } }),
+    lead.assigned_counsellor_id &&
+      notifyInApp(lead.assigned_counsellor_id, "lead_assigned", { leadId: lead.id, reference: lead.code, name: input.fullName, country: destination ?? answers.destination ?? pipeline.label }),
+  ]);
   return { status: "success", data: { reference: lead.code } };
 }

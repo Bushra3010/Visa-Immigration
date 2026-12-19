@@ -7,18 +7,27 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge, Container, Section } from "@/components/ui/primitives";
 import { SERVICE_NAV, type VisaCategory } from "@/lib/content/categories";
 import { getContent } from "@/lib/content/store";
+import { LandingPageView, landingMetadata } from "@/components/site/landing-page";
+import { LANDING_PAGES, landingPage } from "@/lib/seo/landing-pages";
 
 // Top-level service landing pages: /work-abroad, /study-abroad, ... (PRD §5.1)
+// plus the single-segment SEO landing pages (/canada-pr, /tourist-visa, /study-visa, ...).
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return SERVICE_NAV.map((s) => ({ service: s.href.slice(1) }));
+  return [
+    ...SERVICE_NAV.map((s) => ({ service: s.href.slice(1) })),
+    ...LANDING_PAGES.filter((p) => p.path.lastIndexOf("/") === 0).map((p) => ({ service: p.path.slice(1) })),
+  ];
 }
 
 const findService = (slug: string) => SERVICE_NAV.find((s) => s.href === `/${slug}`);
 
 export async function generateMetadata({ params }: PageProps<"/[service]">): Promise<Metadata> {
-  const nav = findService((await params).service);
+  const { service } = await params;
+  const landing = landingPage(`/${service}`);
+  if (landing) return landingMetadata(landing);
+  const nav = findService(service);
   if (!nav) return {};
   const { categoryBySlug } = await getContent();
   const cats = nav.categories.map((c) => categoryBySlug.get(c)).filter((c): c is VisaCategory => !!c);
@@ -26,7 +35,10 @@ export async function generateMetadata({ params }: PageProps<"/[service]">): Pro
 }
 
 export default async function ServiceLandingPage({ params }: PageProps<"/[service]">) {
-  const nav = findService((await params).service);
+  const { service } = await params;
+  const landing = landingPage(`/${service}`);
+  if (landing) return <LandingPageView page={landing} />;
+  const nav = findService(service);
   if (!nav) notFound();
   const { categoryBySlug, countryBySlug, servicesForCategories } = await getContent();
   const categories = nav.categories.map((c) => categoryBySlug.get(c)).filter((c): c is VisaCategory => !!c);

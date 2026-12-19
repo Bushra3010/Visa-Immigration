@@ -2,7 +2,9 @@ import Link from "next/link";
 import { SERVICE_NAV } from "@/lib/content/categories";
 import { getContent } from "@/lib/content/store";
 import { TRAVEL_ENABLED } from "@/lib/features";
+import { landingHubLinks } from "@/lib/seo/landing-pages";
 import { site, siteAddress } from "@/lib/site";
+import { JsonLd } from "./content-blocks";
 import { Container } from "@/components/ui/primitives";
 import { Logo } from "./logo";
 
@@ -10,7 +12,7 @@ export async function SiteFooter() {
   const { countries } = await getContent();
   const columns = [
     { title: "Destinations", links: countries.map((c) => ({ href: `/countries/${c.slug}`, label: c.name })) },
-    { title: "Visa services", links: [...SERVICE_NAV.map((s) => ({ href: s.href, label: s.label })), { href: "/visa", label: "All services" }] },
+    { title: "Visa services", links: [...landingHubLinks(), ...SERVICE_NAV.map((s) => ({ href: s.href, label: s.label })), { href: "/visa", label: "All services" }] },
     ...(TRAVEL_ENABLED ? [{ title: "Travel", links: [{ href: "/flights", label: "Flights" }, { href: "/hotels", label: "Hotels" }, { href: "/flight-hotel", label: "Flight + Hotel" }] }] : []),
     {
       title: "Company",
@@ -25,6 +27,31 @@ export async function SiteFooter() {
   ];
   return (
     <footer className="mt-auto border-t border-line bg-brand-900 text-brand-100 max-md:border-0 max-md:bg-pine-800">
+      {/* Business details for search engines (local-intent queries: Delhi, Rohini). */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ProfessionalService",
+          "@id": `${site.url}/#organization`,
+          name: site.name,
+          legalName: site.business.tradeName,
+          url: site.url,
+          logo: `${site.url}/icon.png`,
+          description: site.description,
+          telephone: site.contact.phone,
+          email: site.contact.email,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: site.contact.address.lines.join(", "),
+            addressLocality: site.contact.address.city,
+            addressRegion: site.contact.address.state,
+            postalCode: site.contact.address.postalCode,
+            addressCountry: "IN",
+          },
+          areaServed: { "@type": "Country", name: "India" },
+          sameAs: Object.values(site.social),
+        }}
+      />
       {/* Phone footer */}
       <div className="px-6 pb-8 pt-9 text-white md:hidden">
         <p className="font-display text-[22px] font-bold">NewVisa</p>

@@ -92,6 +92,17 @@ export const enquirySchema = z.object({
 });
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 
+/** Short pipeline-specific enquiry on the SEO landing pages (SEO brief §10). Qualification answers are validated separately against the pipeline's field list. */
+export const landingLeadSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter your full name").max(120),
+  email: z.email("Enter a valid email").max(200),
+  mobile: phone,
+  pagePath: z.string().trim().regex(/^\/[a-z0-9-]+(\/[a-z0-9-]+)?$/).max(120),
+  message: optionalText(1000),
+  consent: z.literal("on", { message: "Please agree so we can contact you" }),
+});
+export type LandingLeadInput = z.infer<typeof landingLeadSchema>;
+
 export const OBJECTIVE_TO_CATEGORY: Record<string, string> = {
   study: "student",
   work: "work",

@@ -9,6 +9,7 @@ import { SkylineArt } from "@/components/immigration/skyline-art";
 import { WavingFlag } from "@/components/immigration/waving-flag";
 import { FaqList, JsonLd, faqJsonLd } from "@/components/site/content-blocks";
 import { getContent } from "@/lib/content/store";
+import { landingPagesForDestination } from "@/lib/seo/landing-pages";
 import { site } from "@/lib/site";
 
 // Countries added in the CMS after the build render on first visit.
@@ -107,6 +108,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
   const { countryBySlug, servicesForCountry } = await getContent();
   const country = countryBySlug.get((await params).slug);
   if (!country) notFound();
+  const routes = landingPagesForDestination(country.slug);
   const services = servicesForCountry(country.slug);
   const q = (visa?: string) => `?country=${country.slug}${visa ? `&visa=${visa}` : ""}`;
   const divider = "scroll-mt-28 border-b border-line py-9 first:pt-0 last:border-0";
@@ -190,6 +192,16 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
                 );
               })}
             </ul>
+            {routes.length > 0 && (
+              <div className="mt-6">
+                <p className="text-[14px] font-semibold text-ink">Popular {country.name} routes</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {routes.map((r) => (
+                    <li key={r.path}><Link href={r.path} className="inline-flex rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-brand-700 hover:border-brand-200 hover:bg-brand-50">{r.label}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
 
           <section id="work" aria-labelledby="work-heading" className={divider}>

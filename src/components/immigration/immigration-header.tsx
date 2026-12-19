@@ -7,6 +7,7 @@ import { getContent } from "@/lib/content/store";
 import { site } from "@/lib/site";
 import { ImmigrationAccountActions } from "./account-actions";
 import { TRAVEL_ENABLED } from "@/lib/features";
+import { landingHubLinks } from "@/lib/seo/landing-pages";
 
 const buildNav = ({ countries, categories }: { countries: { slug: string; name: string }[]; categories: { slug: string; name: string }[] }): NavGroup[] => [
   { label: "Visa by Country", items: [...countries.map((c) => ({ href: `/countries/${c.slug}`, label: c.name })), { href: "/countries", label: "All countries" }] },
@@ -14,6 +15,7 @@ const buildNav = ({ countries, categories }: { countries: { slug: string; name: 
   {
     label: "Our Services",
     items: [
+      ...landingHubLinks(),
       ...SERVICE_NAV.map((s) => ({ href: s.href, label: s.label })),
       ...(TRAVEL_ENABLED
         ? [

@@ -1,10 +1,13 @@
 import { SERVICE_NAV } from "@/lib/content/categories";
 import { TRAVEL_ENABLED } from "@/lib/features";
+import { landingHubLinks } from "@/lib/seo/landing-pages";
 
 export type NavGroup = { label: string; href?: string; items?: { href: string; label: string; description?: string }[] };
 
 /** Primary navigation (PRD §5.1), grouped so it fits on one row. Countries come from the CMS. */
 export const buildNav = (countries: { slug: string; name: string }[]): NavGroup[] => [
+  // Priority services from the SEO brief (P1 skilled & PR first). Empty until pages are reviewed on the live site.
+  ...(landingHubLinks().length > 0 ? [{ label: "Services", items: landingHubLinks() }] : []),
   {
     label: "Immigration",
     items: [

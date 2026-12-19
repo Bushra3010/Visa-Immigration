@@ -12,8 +12,8 @@ type Opt = { value: string; label: string };
 type Values = Record<string, unknown>;
 const s = (v: unknown) => (v === null || v === undefined ? null : String(v));
 
-export function CustomerEditForm({ values, staff, visas, countries, customFields, canEditPackage, currency }: {
-  values: Values; staff: Opt[]; visas: Opt[]; countries: Opt[]; customFields: CustomFieldDef[]; canEditPackage: boolean; currency: string;
+export function CustomerEditForm({ values, staff, visas, countries, customFields, canEditPackage, currency, packageFromServices = false }: {
+  values: Values; staff: Opt[]; visas: Opt[]; countries: Opt[]; customFields: CustomFieldDef[]; canEditPackage: boolean; currency: string; packageFromServices?: boolean;
 }) {
   return (
     <Modal title="Edit customer" trigger={<><Pencil className="size-4" />Edit</>} triggerVariant="secondary" size="lg">
@@ -29,7 +29,10 @@ export function CustomerEditForm({ values, staff, visas, countries, customFields
           <SelectField label="Destination country" name="destination_country" defaultValue={s(values.destination_country)} options={countries} />
           <SelectField label="Assigned consultant" name="consultant_id" defaultValue={s(values.consultant_id)} options={staff} placeholder="Unassigned" />
           <TextField label="Application reference no." name="application_ref" defaultValue={s(values.application_ref)} />
-          {canEditPackage && <TextField label={`Total package amount (${currency})`} name="package_amount" type="number" min={0} step="0.01" defaultValue={s(values.package_amount)} />}
+          <TextField label="Reference number" name="reference_no" defaultValue={s(values.reference_no)} hint="Client file / referral / agent reference" />
+          <TextField label="Customer GSTIN" name="gstin" defaultValue={s(values.gstin)} placeholder="e.g. 07ABCDE1234F1Z5" hint="For business clients claiming GST input credit" />
+          <TextField label="Billing name (as per GST)" name="billing_name" defaultValue={s(values.billing_name)} />
+          {canEditPackage && !packageFromServices && <TextField label={`Total package amount (${currency})`} name="package_amount" type="number" min={0} step="0.01" defaultValue={s(values.package_amount)} hint="Or add services in the Billing tab to calculate it with GST" />}
           <TextAreaField label="Notes" name="notes" defaultValue={s(values.notes)} className="sm:col-span-2" rows={3} />
           <CustomFieldInputs fields={customFields} values={values.custom_fields as Record<string, unknown>} />
         </div>

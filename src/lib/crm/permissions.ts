@@ -17,6 +17,8 @@ export const CRM_MODULES = [
   { key: "users", label: "User Management" },
   { key: "settings", label: "Settings" },
   { key: "audit", label: "Activity Log & Audit" },
+  { key: "inventory", label: "Services & Inventory" },
+  { key: "whatsapp", label: "WhatsApp" },
 ] as const;
 
 export const CRM_ACTIONS = ["view", "create", "edit", "delete", "export", "approve", "assign"] as const;

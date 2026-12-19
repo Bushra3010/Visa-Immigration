@@ -59,7 +59,9 @@ export default async function ReceiptPage({ params }: PageProps<"/crm/customers/
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-muted">Received from</p>
             <p className="mt-1 text-lg font-semibold">{c.full_name}</p>
-            <p className="text-sm text-ink-soft">Customer ID: <span className="font-mono">{c.code}</span></p>
+            {c.billing_name && c.billing_name !== c.full_name && <p className="text-sm text-ink-soft">{c.billing_name}</p>}
+            <p className="text-sm text-ink-soft">Customer ID: <span className="font-mono">{c.code}</span>{c.reference_no && <> · Ref: {c.reference_no}</>}</p>
+            {c.gstin && <p className="text-sm text-ink-soft">GSTIN: <span className="font-mono">{c.gstin}</span></p>}
             {c.mobile && <p className="text-sm text-ink-soft">{c.mobile}</p>}
             {c.email && <p className="text-sm text-ink-soft">{c.email}</p>}
             {c.address && <p className="text-sm text-ink-soft">{c.address}</p>}

@@ -110,6 +110,8 @@ const STATUS_TONES: Record<string, PillTone> = {
   unpaid: "danger", partial: "warning", paid: "success", overpaid: "info",
   active: "success", inactive: "neutral",
   advance: "brand", installment: "info", final: "success", other: "neutral",
+  due: "warning", upcoming: "neutral", draft: "neutral", sent: "info", signed: "success", expired: "neutral", failed: "danger",
+  received: "info", delivered: "success", read: "success", queued: "neutral",
 };
 export function StatusPill({ status, label, className }: { status: string; label?: string; className?: string }) {
   return <Pill tone={STATUS_TONES[status] ?? "neutral"} className={className}>{label ?? status.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</Pill>;

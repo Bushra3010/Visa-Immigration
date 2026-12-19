@@ -57,6 +57,28 @@ export async function savePreferences(_prev: FormState, formData: FormData): Pro
   return done("Preferences saved.");
 }
 
+export async function saveAgreementSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  const viewer = await crmAuthorize("settings.edit");
+  if (!viewer) return DENIED;
+  const parsed = z.object({
+    title: reqText("Agreement title", 120),
+    terms: reqText("Terms", 20_000),
+    sla_note: optText(1000),
+    default_rate: z.coerce.number().refine((n) => [0, 5, 12, 18, 28].includes(n), "Choose a GST rate"),
+    default_sac: z.string().trim().regex(/^[0-9]{4,8}$/, "Use a 4–8 digit SAC code").optional(),
+  }).safeParse(formValues(formData, ["title", "terms", "sla_note", "default_rate", "default_sac"]));
+  if (!parsed.success) return { ...INVALID, fieldErrors: fieldErrorsFrom(parsed.error) };
+  const { default_rate, default_sac, ...agreement } = parsed.data;
+  const gst = { enabled: true, default_rate, default_sac: default_sac ?? "" };
+  const [a, b] = await Promise.all([
+    upsertSetting("agreement", { ...agreement, sla_note: agreement.sla_note ?? "" }, viewer.id),
+    upsertSetting("gst", gst, viewer.id),
+  ]);
+  if (a.error || b.error) return FAILED;
+  await crmAudit(viewer, "settings.agreement_updated", "settings", "agreement", { title: agreement.title, gst });
+  return done("Agreement & GST settings saved.");
+}
+
 // ---------------------------------------------------------------------------
 // Pipeline stages
 // ---------------------------------------------------------------------------

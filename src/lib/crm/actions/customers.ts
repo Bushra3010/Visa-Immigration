@@ -10,12 +10,13 @@ import { can, crmAudit, crmAuthorize, dbErrorMessage, DENIED, diff, FAILED, INVA
 import { getCrmConfig } from "../config";
 import { removePrivateFiles, storePrivateFile } from "../files";
 import { flash } from "../flash";
+import { GSTIN_RE } from "../billing";
 import { formValues, money, nullify, optDate, optEmail, optPhone, optText, optUuid, parseCustomFields, positiveMoney, reqText } from "../schemas";
 
 // ---------------------------------------------------------------------------
 // Customers
 // ---------------------------------------------------------------------------
-const CUSTOMER_KEYS = ["full_name", "email", "mobile", "whatsapp", "address", "visa_category", "destination_country", "consultant_id", "application_ref", "package_amount", "notes"];
+const CUSTOMER_KEYS = ["full_name", "email", "mobile", "whatsapp", "address", "visa_category", "destination_country", "consultant_id", "application_ref", "reference_no", "gstin", "billing_name", "package_amount", "notes"];
 
 export async function updateCustomer(_prev: FormState, formData: FormData): Promise<FormState> {
   const viewer = await crmAuthorize("customers.edit");
@@ -33,6 +34,9 @@ export async function updateCustomer(_prev: FormState, formData: FormData): Prom
       destination_country: optText(60),
       consultant_id: optUuid,
       application_ref: optText(80),
+      reference_no: optText(80),
+      gstin: z.string().trim().toUpperCase().regex(GSTIN_RE, "Enter a valid 15-character GSTIN").optional(),
+      billing_name: optText(160),
       package_amount: money.optional(),
       notes: optText(4000),
     })
@@ -48,6 +52,11 @@ export async function updateCustomer(_prev: FormState, formData: FormData): Prom
   // Package value is financial information.
   if (!can(viewer, "finance.view") && !can(viewer, "payments.edit")) delete row.package_amount;
   else if (parsed.data.package_amount === undefined) delete row.package_amount;
+  else {
+    // With services added, the package value is the sum of the line items.
+    const { count } = await supabase.from("crm_customer_items").select("id", { count: "exact", head: true }).eq("customer_id", id.data);
+    if (count) delete row.package_amount;
+  }
 
   const changes = diff(before, row);
   if (!Object.keys(changes).length) return { status: "success", message: "No changes." };
@@ -66,11 +75,12 @@ export async function deleteCustomer(_prev: FormState, formData: FormData): Prom
   const supabase = await createClient();
   const { data: c } = await supabase.from("crm_customers").select("id, code, full_name, lead_id").eq("id", id.data).maybeSingle();
   if (!c) return DENIED;
-  const [{ count: pay }, { count: apps }] = await Promise.all([
+  const [{ count: pay }, { count: apps }, { count: agr }] = await Promise.all([
     supabase.from("crm_payments").select("id", { count: "exact", head: true }).eq("customer_id", id.data),
     supabase.from("crm_applications").select("id", { count: "exact", head: true }).eq("customer_id", id.data),
+    supabase.from("crm_agreements").select("id", { count: "exact", head: true }).eq("customer_id", id.data),
   ]);
-  if (pay || apps) return { status: "error", message: "This customer has payments or visa applications. Delete those first (financial records must be removed explicitly)." };
+  if (pay || apps || agr) return { status: "error", message: "This customer has payments, visa applications or agreements. Delete those first (financial and legal records must be removed explicitly)." };
   const { error } = await supabase.from("crm_customers").delete().eq("id", id.data);
   if (error) return { status: "error", message: dbErrorMessage(error) };
   // The lead goes back to the pipeline (no longer converted).

@@ -142,3 +142,25 @@ Staff-only CRM inside the same app (no public sign-up). Sign in at `/crm/login` 
 - **Modules:** dashboard, leads (duplicate detection, notes/calls/WhatsApp log), Kanban pipeline with configurable stages, follow-ups & tasks, converted customers with payments and printable receipts, visa applications with status history, private document storage with verification, expenses with approval workflow, reports with Excel/CSV/PDF export, users, roles & module-wise permissions, settings, audit log.
 - **Security:** Supabase Auth (hashed passwords, sessions); RBAC in `crm_roles` / `crm_role_permissions` enforced by RLS (`crm_can()`, `crm_in_scope()`) as well as in server actions and the UI; files in the private `crm-documents` bucket are served only via short-lived signed URLs after an RLS check; every change is written to `audit_logs`.
 - **Code:** `src/app/crm`, `src/components/crm`, `src/lib/crm` (actions, permissions, reports, xlsx writer).
+
+### Billing, agreements, online payments & WhatsApp (migration `20261208000001`)
+
+- **Customer ID / GST / reference no.** — every customer keeps its `CUS-…` ID; customers also get a
+  reference number, GSTIN (validated) and GST billing name, shown on receipts and agreements and searchable.
+- **Services & Inventory** (`/crm/inventory`, permissions `inventory.*`) — price list with GST rate,
+  SAC code and SLA days; optional stock tracking (stock moves when items are sold or removed).
+- **Services & billing tab** on a customer — line items from the catalogue build the package amount
+  with CGST/SGST (same state) or IGST (customer GSTIN from another state); **payment plan** presets
+  (full / 50-50 / 40-30-30 / 4 × 25%) or custom installments, with paid/overdue status.
+- **Agreements** — "Generate agreement" snapshots services, GST, payment plan, SLA and the terms from
+  CRM → Settings into a printable `AGR-…` document (draft → sent → signed / cancelled). The customer's
+  SLA due date (conversion date + longest service SLA) is shown and flagged when overdue.
+- **Online payment** — "Payment link" creates a secure `/pay/<token>` page (optionally sent on WhatsApp).
+  With `CRM_PAYMENT_GATEWAY=razorpay` the client pays on Razorpay's hosted checkout and the receipt is
+  recorded automatically (webhook `/api/payments/razorpay/webhook`, event `payment_link.paid`);
+  `mock` simulates payments for testing in development only (on a production build it needs
+  `ALLOW_MOCK_PAYMENT_LINKS=true`, which must never be set on the live site).
+- **WhatsApp** (`/crm/whatsapp`, permissions `whatsapp.*`) — via the Baileys service in
+  [`whatsapp-gateway/`](whatsapp-gateway/README.md). The company number is linked with a pairing code
+  (WhatsApp → Linked devices → *Link with phone number*), no QR scan. Chats appear on the WhatsApp page
+  and on each lead / customer, matched by phone number.

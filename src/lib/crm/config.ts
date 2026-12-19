@@ -15,6 +15,8 @@ export type CustomField = {
 export type Staff = { id: string; full_name: string | null; email: string | null; crm_active: boolean; is_active: boolean; crm_manager_id: string | null; role_name: string | null };
 export type Company = { name: string; email?: string; phone?: string; address?: string; gstin?: string; website?: string; logo_url?: string | null };
 export type NotificationPrefs = Record<string, boolean>;
+export type AgreementSettings = { title: string; terms: string; sla_note: string };
+export type GstSettings = { enabled: boolean; default_rate: number; default_sac: string };
 
 export type CrmConfig = {
   stages: Stage[];
@@ -29,9 +31,17 @@ export type CrmConfig = {
   company: Company;
   currency: string;
   notifications: NotificationPrefs;
+  agreement: AgreementSettings;
+  gst: GstSettings;
 };
 
 const KINDS: OptionKind[] = ["lead_source", "visa_category", "destination_country", "application_status", "expense_category", "payment_mode", "document_type"];
+
+const DEFAULT_AGREEMENT: AgreementSettings = {
+  title: "Visa Consultancy Service Agreement",
+  terms: "1. {{company}} will provide the services listed above for the client's {{visa}} application to {{country}}.\n2. The client agrees to pay {{total}} as per the payment plan.\n3. Visa decisions rest solely with the embassy / consulate.",
+  sla_note: "Service timelines start once all required documents are received.",
+};
 
 const titleCase = (v: string) => v.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -92,6 +102,8 @@ async function loadCrmConfig(): Promise<CrmConfig> {
     company: (settingMap.get("company") as Company) ?? { name: "New Visa" },
     currency: (settingMap.get("currency") as string) || "INR",
     notifications: (settingMap.get("notifications") as NotificationPrefs) ?? {},
+    agreement: { ...DEFAULT_AGREEMENT, ...((settingMap.get("agreement") as Partial<AgreementSettings>) ?? {}) },
+    gst: { enabled: true, default_rate: 18, default_sac: "998599", ...((settingMap.get("gst") as Partial<GstSettings>) ?? {}) },
   };
 }
 

@@ -38,11 +38,37 @@ const emailChannel: Channel = {
   },
 };
 
+/** Plain-text WhatsApp copy for each template (sent through the Baileys gateway). */
+function whatsappText(message: Message) {
+  const p = message.payload as Record<string, string | number | undefined>;
+  const hi = p.name ? `Hello ${String(p.name).split(" ")[0]}, ` : "Hello, ";
+  const company = process.env.NEXT_PUBLIC_SITE_NAME ?? "New Visa";
+  switch (message.template) {
+    case "payment_confirmed":
+      return `${hi}we have received your payment${p.amount ? ` of ₹${Number(p.amount).toLocaleString("en-IN")}` : ""}${p.receipt ? ` (receipt ${p.receipt})` : ""}. Thank you! — ${company}`;
+    case "document_requested":
+      return `${hi}please share the requested documents for your visa file. — ${company}`;
+    case "application_updated":
+      return `${hi}there is an update on your visa application${p.status ? `: ${p.status}` : ""}. — ${company}`;
+    case "consultation_requested":
+      return `${hi}thank you for booking a consultation with ${company}. Our counsellor will contact you shortly.`;
+    case "eligibility_submitted":
+    case "enquiry_received":
+      return `${hi}thank you for contacting ${company}. Our team will get back to you shortly.`;
+    default:
+      return null;
+  }
+}
+
 const whatsappChannel: Channel = {
   name: "whatsapp",
-  isConfigured: () => process.env.WHATSAPP_ENABLED === "true",
-  async send() {
-    throw new Error("WhatsApp Business API integration is not implemented yet");
+  isConfigured: () => process.env.WHATSAPP_ENABLED === "true" && Boolean(process.env.WHATSAPP_GATEWAY_URL && process.env.WHATSAPP_GATEWAY_TOKEN),
+  async send(message) {
+    const text = whatsappText(message);
+    if (!text) return;
+    const { sendWhatsAppText } = await import("@/lib/crm/whatsapp");
+    const res = await sendWhatsAppText({ to: message.to, text });
+    if (!res.ok) throw new Error(res.error);
   },
 };
 

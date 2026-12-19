@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { deleteCustomField, deleteOption, deleteStage, moveStage, saveCompany, saveCustomField, saveOption, savePreferences, saveStage, setDefaultStage, updateOwnProfile } from "@/lib/crm/actions/settings";
+import { deleteCustomField, deleteOption, deleteStage, moveStage, saveAgreementSettings, saveCompany, saveCustomField, saveOption, savePreferences, saveStage, setDefaultStage, updateOwnProfile } from "@/lib/crm/actions/settings";
 import { crmChangePassword, crmSignOutOthers } from "@/lib/crm/actions/auth";
 import { CheckboxField, FileField, SelectField, TextAreaField, TextField } from "./fields";
 import { ActionButton, ConfirmButton, CrmForm, Modal } from "./interactive";
@@ -28,6 +28,21 @@ export function CompanyForm({ company, editable }: { company: Company; editable:
             <CheckboxField name="remove_logo" label="Remove logo (use the default New Visa logo)" />
           </div>
         )}
+      </div>
+    </CrmForm>
+  );
+}
+
+export function AgreementSettingsForm({ agreement, gst, editable }: { agreement: { title: string; terms: string; sla_note: string }; gst: { default_rate: number; default_sac: string }; editable: boolean }) {
+  return (
+    <CrmForm action={saveAgreementSettings} submitLabel="Save agreement settings" hideSubmit={!editable}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField label="Agreement title" name="title" required defaultValue={agreement.title} className="sm:col-span-2" />
+        <SelectField label="Default GST rate for new services" name="default_rate" allowEmpty={false} defaultValue={String(gst.default_rate)} options={[0, 5, 12, 18, 28].map((r) => ({ value: String(r), label: `${r}%` }))} />
+        <TextField label="Default SAC code" name="default_sac" defaultValue={gst.default_sac} hint="998599 — other support services (common for visa consultancy)" />
+        <TextAreaField label="SLA note" name="sla_note" defaultValue={agreement.sla_note} rows={2} className="sm:col-span-2" />
+        <TextAreaField label="Terms & conditions" name="terms" defaultValue={agreement.terms} rows={12} className="sm:col-span-2" maxLength={20000}
+          hint="Placeholders: {{company}} {{client}} {{visa}} {{country}} {{total}} {{customer_id}} {{reference}} {{sla_days}} {{date}}" />
       </div>
     </CrmForm>
   );

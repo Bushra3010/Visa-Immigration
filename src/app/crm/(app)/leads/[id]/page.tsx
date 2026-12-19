@@ -7,7 +7,10 @@ import { ConfirmButton } from "@/components/crm/interactive";
 import { AssignLead, ConvertLead, StagePath } from "@/components/crm/lead-controls";
 import { ActivityForm, DocumentUpload, FollowUpForm } from "@/components/crm/record-actions";
 import { ActivityFeed, DocumentList, FollowUpList, HistoryTimeline, staffOptions, type ActivityView, type DocumentView, type FollowUpView, type HistoryView } from "@/components/crm/records";
+import { WhatsAppComposer, WhatsAppThread, type WaMessage } from "@/components/crm/whatsapp";
 import { buttonClass } from "@/components/ui/button";
+import { whatsappTemplates } from "@/lib/crm/whatsapp";
+import { isWhatsAppConfigured, whatsappGateway } from "@/lib/whatsapp/gateway";
 import { deleteLead } from "@/lib/crm/actions/leads";
 import { can, requireCrm } from "@/lib/crm/auth";
 import { getCrmConfig } from "@/lib/crm/config";
@@ -27,7 +30,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
   const { data: lead } = await supabase.from("leads").select("*").eq("id", id).maybeSingle();
   if (!lead) notFound();
 
-  const [activities, followUps, docs, history, customer] = await Promise.all([
+  const [activities, followUps, docs, history, customer, waRes] = await Promise.all([
     supabase.from("lead_activities").select("id, kind, body, metadata, actor_id, created_at").eq("lead_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("crm_follow_ups").select("id, title, type, notes, due_at, status, outcome, assigned_to, completed_at, created_by").eq("lead_id", id).order("due_at", { ascending: false }),
     can(viewer, "documents.view")
@@ -35,6 +38,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
       : Promise.resolve({ data: [] }),
     supabase.from("crm_lead_history").select("id, event, actor_id, from_stage_id, to_stage_id, changes, note, created_at").eq("lead_id", id).order("created_at", { ascending: false }).limit(200),
     lead.converted_at ? supabase.from("crm_customers").select("id, code").eq("lead_id", id).maybeSingle() : Promise.resolve({ data: null }),
+    can(viewer, "whatsapp.view") ? supabase.from("crm_whatsapp_messages").select("id, direction, body, status, error, created_at, sent_by, contact_name").eq("lead_id", id).order("created_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
   ]);
 
   const tab = typeof sp.tab === "string" ? sp.tab : "overview";
@@ -45,6 +49,12 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
   const wa = (lead.whatsapp || lead.mobile)?.replace(/\D/g, "");
   const cf = config.customFields.filter((f) => f.entity === "lead");
   const canEdit = can(viewer, "leads.edit");
+  const waMessages: WaMessage[] = ((waRes.data ?? []) as (Omit<WaMessage, "sender"> & { sent_by: string | null })[]).map((m) => ({ ...m, sender: m.sent_by ? config.staffName(m.sent_by) : null }));
+  let waDisabled: string | null = null;
+  if (tab === "whatsapp") {
+    if (!isWhatsAppConfigured()) waDisabled = "WhatsApp gateway isn't configured yet — see CRM → WhatsApp.";
+    else waDisabled = await whatsappGateway.status().then((st) => (st.state === "open" ? null : "WhatsApp is not connected — link the company number in CRM → WhatsApp."), () => "WhatsApp gateway is unreachable.");
+  }
 
   return (
     <>
@@ -79,6 +89,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
           <Tabs base={`/crm/leads/${id}`} params={sp} active={tab} tabs={[
             { key: "overview", label: "Overview" },
             { key: "activity", label: "Communication", count: activities.data?.length ?? 0 },
+            ...(can(viewer, "whatsapp.view") ? [{ key: "whatsapp", label: "WhatsApp", count: waMessages.length }] : []),
             { key: "followups", label: "Follow-ups", count: pendingFollowUps },
             ...(can(viewer, "documents.view") ? [{ key: "documents", label: "Documents", count: docs.data?.length ?? 0 }] : []),
             { key: "history", label: "History" },
@@ -123,6 +134,15 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
               {canEdit && <Panel title="Log communication"><ActivityForm leadId={id} /></Panel>}
               <ActivityFeed items={(activities.data ?? []) as ActivityView[]} config={config} />
             </div>
+          )}
+
+          {tab === "whatsapp" && can(viewer, "whatsapp.view") && (
+            <Panel title="WhatsApp" description={wa ? `Chat with +${wa.length === 10 ? `91${wa}` : wa}` : "No WhatsApp / mobile number on this lead."}>
+              <div className="space-y-4">
+                <WhatsAppThread messages={waMessages} emptyHint="No WhatsApp messages with this lead yet." />
+                {can(viewer, "whatsapp.create") && wa && <WhatsAppComposer leadId={id} disabledReason={waDisabled} templates={whatsappTemplates({ name: lead.full_name, company: config.company.name })} />}
+              </div>
+            </Panel>
           )}
 
           {tab === "followups" && (

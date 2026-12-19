@@ -103,13 +103,17 @@ describe("permission catalogue", () => {
     expect(ALL_PERMISSION_KEYS.length).toBe(CRM_MODULES.length * CRM_ACTIONS.length + 3);
   });
   it("matches the keys granted in the SQL seed", () => {
-    const sql = readFileSync("supabase/migrations/20261126000003_crm_seed.sql", "utf8");
-    const granted = [...sql.matchAll(/'([a-z_]+\.[a-z_]+)'/g)].map((m) => m[1]).filter((k) => !k.includes("_seed"));
+    const sql = ["supabase/migrations/20261126000003_crm_seed.sql", "supabase/migrations/20261208000001_crm_billing_agreements_whatsapp.sql"].map((f) => readFileSync(f, "utf8")).join("\n");
+    const granted = [...sql.matchAll(/'([a-z_]+\.[a-z_]+)'/g)].map((m) => m[1]).filter((k) => !k.includes("_seed") && !k.startsWith("public."));
     expect(granted.length).toBeGreaterThan(50);
     for (const key of granted) expect(ALL_PERMISSION_KEYS, key).toContain(key);
   });
   it("every permission checked in code exists", () => {
-    const files = ["src/lib/crm/actions/leads.ts", "src/lib/crm/actions/customers.ts", "src/lib/crm/actions/expenses.ts", "src/components/crm/shell.tsx", "src/lib/crm/reports.ts"];
+    const files = [
+      "src/lib/crm/actions/leads.ts", "src/lib/crm/actions/customers.ts", "src/lib/crm/actions/expenses.ts", "src/components/crm/shell.tsx", "src/lib/crm/reports.ts",
+      "src/lib/crm/actions/billing.ts", "src/lib/crm/actions/inventory.ts", "src/lib/crm/actions/whatsapp.ts",
+      "src/app/crm/(app)/customers/[id]/page.tsx", "src/app/crm/(app)/inventory/page.tsx", "src/app/crm/(app)/whatsapp/page.tsx",
+    ];
     for (const f of files) {
       const src = readFileSync(f, "utf8");
       for (const m of src.matchAll(/(?:can|crmAuthorize|requireCrm)\([^)]*?"([a-z_]+\.[a-z_]+)"/g)) expect(ALL_PERMISSION_KEYS, `${f}: ${m[1]}`).toContain(m[1]);

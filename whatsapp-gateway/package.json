@@ -1,0 +1,16 @@
+{
+  "name": "newvisa-whatsapp-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Baileys-based WhatsApp gateway for the New Visa CRM (pairing-code login, no QR)",
+  "type": "module",
+  "main": "src/server.mjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.mjs"
+  },
+  "dependencies": {
+    "baileys": "7.1.1",
+    "pino": "^9.7.0"
+  }
+}

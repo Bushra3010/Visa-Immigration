@@ -28,10 +28,10 @@ export default async function CustomersPage({ searchParams }: PageProps<"/crm/cu
 
   const supabase = await createClient();
   let q = supabase.from("crm_customers")
-    .select("id, code, lead_code, full_name, mobile, email, visa_category, destination_country, consultant_id, converted_at, package_amount, amount_received, balance, payment_status, application_status, application_ref", { count: "exact" })
+    .select("id, code, lead_code, full_name, mobile, email, visa_category, destination_country, consultant_id, converted_at, package_amount, amount_received, balance, payment_status, application_status, application_ref, reference_no", { count: "exact" })
     .order(sort, { ascending: str("dir") === "asc" }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const term = searchTerm(str("q"));
-  if (term) q = q.or(`full_name.ilike.*${term}*,email.ilike.*${term}*,mobile.ilike.*${term}*,code.ilike.*${term}*,lead_code.ilike.*${term}*,application_ref.ilike.*${term}*`);
+  if (term) q = q.or(`full_name.ilike.*${term}*,email.ilike.*${term}*,mobile.ilike.*${term}*,code.ilike.*${term}*,lead_code.ilike.*${term}*,application_ref.ilike.*${term}*,reference_no.ilike.*${term}*,gstin.ilike.*${term}*`);
   if (str("payment")) q = q.eq("payment_status", str("payment"));
   if (str("consultant")) q = q.eq("consultant_id", str("consultant"));
   if (str("country")) q = q.eq("destination_country", str("country"));
@@ -77,7 +77,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/crm/cu
         <TBody>
           {(data ?? []).map((c) => (
             <Tr key={c.id}>
-              <Td><Link href={`/crm/customers/${c.id}`} className="font-semibold hover:text-brand-700">{c.full_name}</Link><p className="font-mono text-xs text-muted">{c.code} · {c.lead_code}</p></Td>
+              <Td><Link href={`/crm/customers/${c.id}`} className="font-semibold hover:text-brand-700">{c.full_name}</Link><p className="font-mono text-xs text-muted">{c.code} · {c.lead_code}{c.reference_no ? ` · Ref ${c.reference_no}` : ""}</p></Td>
               <Td className="text-xs">{c.mobile ?? "—"}<br /><span className="text-muted">{c.email ?? ""}</span></Td>
               <Td className="text-xs">{config.label("visa_category", c.visa_category)}<br /><span className="text-muted">{config.label("destination_country", c.destination_country)}</span></Td>
               <Td className="text-xs">{config.staffName(c.consultant_id)}</Td>

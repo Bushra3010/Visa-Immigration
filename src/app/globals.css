@@ -19,15 +19,21 @@
   --color-brand-50: #edf7f0;
   --color-brand-100: #d4ecdb;
   --color-brand-200: #a9d8b6;
-  --color-brand-500: #2b8a4b;
-  --color-brand-600: #1f6f3c;
-  --color-brand-700: #195c32;
+  --color-brand-500: #2a8a47;
+  --color-brand-600: #1e7036; /* Primary — dark emerald green (brand brief) */
+  --color-brand-700: #175a2b;
   --color-brand-900: #0e3520;
 
-  /* Action blue (search / primary booking actions) */
-  --color-accent-50: #eaf3ff;
-  --color-accent-500: #0b6fe8;
-  --color-accent-600: #0a5ec5;
+  /* Links and secondary actions: same green family as the brand (high contrast on white) */
+  --color-accent-50: #edf7f0;
+  --color-accent-500: #1e7036;
+  --color-accent-600: #175a2b;
+
+  /* Metallic gold — premium highlights only (borders, icons, badges); never body text on white */
+  --color-gold-50: #faf5e8;
+  --color-gold-200: #e8d8ae;
+  --color-gold-500: #c5a253;
+  --color-gold-700: #8a6d2b;
 
   /* Phone design palette */
   --color-pine-900: #173f33;

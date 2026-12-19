@@ -18,6 +18,7 @@ export function navFor(viewer: CrmViewer, counts: { followUps: number }): NavGro
         can(viewer, "leads.view") && { href: "/crm/leads", label: "Leads", icon: "leads" },
         can(viewer, "pipeline.view") && can(viewer, "leads.view") && { href: "/crm/pipeline", label: "Pipeline", icon: "pipeline" },
         { href: "/crm/follow-ups", label: "Follow-ups & Tasks", icon: "followups", badge: counts.followUps },
+        can(viewer, "whatsapp.view") && { href: "/crm/whatsapp", label: "WhatsApp", icon: "whatsapp" },
       ].filter(Boolean) as NavGroup["items"],
     },
     {
@@ -32,6 +33,7 @@ export function navFor(viewer: CrmViewer, counts: { followUps: number }): NavGro
       label: "Finance",
       items: [
         can(viewer, "payments.view") && { href: "/crm/payments", label: "Payments", icon: "payments" },
+        can(viewer, "inventory.view") && { href: "/crm/inventory", label: "Services & Inventory", icon: "inventory" },
         can(viewer, "expenses.view") && { href: "/crm/expenses", label: "Expenses", icon: "expenses" },
         can(viewer, "reports.view") && { href: "/crm/reports", label: "Reports", icon: "reports" },
       ].filter(Boolean) as NavGroup["items"],

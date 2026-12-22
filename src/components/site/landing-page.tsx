@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LandingLeadForm } from "@/components/forms/landing-lead-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Notice } from "@/components/ui/primitives";
@@ -9,6 +9,7 @@ import { PRIORITY_LABELS, isLinkable, isReviewed, landingPage, linkedPages } fro
 import { PIPELINES } from "@/lib/seo/pipelines";
 import type { LandingPage } from "@/lib/seo/types";
 import { site } from "@/lib/site";
+import { RegulatoryNotice } from "./regulatory-notice";
 import { CheckList, ContentSection, FaqList, JsonLd, PageHero, faqJsonLd } from "./content-blocks";
 
 export function landingMetadata(page: LandingPage): Metadata {
@@ -23,8 +24,6 @@ export function landingMetadata(page: LandingPage): Metadata {
 }
 
 const slugId = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-const reviewDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** SEO landing page: keyword-led copy, FAQs, official sources and a pipeline-specific enquiry form. */
 export async function LandingPageView({ page }: { page: LandingPage }) {
@@ -71,7 +70,7 @@ export async function LandingPageView({ page }: { page: LandingPage }) {
         <article>
           {!isReviewed(page) && process.env.NODE_ENV !== "production" && (
             <Notice tone="warning" className="mb-2">
-              Draft: this page has not been checked against the official sources below, so it is hidden from search engines and from links on the live site. Set <code>lastReviewed</code> for it once verified.
+              Draft: this page has not been checked against its official sources, so it is hidden from search engines and from links on the live site. Set <code>lastReviewed</code> for it once verified.
             </Notice>
           )}
           <ContentSection id="who" title="Who this is for"><CheckList items={page.audience} /></ContentSection>
@@ -113,29 +112,22 @@ export async function LandingPageView({ page }: { page: LandingPage }) {
               <ul className="list-disc space-y-1 pl-5">
                 <li>{site.name} is a private visa and immigration consultancy. We are not a government body, embassy, official visa application centre or law firm.</li>
                 <li>Visa and immigration decisions are made only by the relevant government authority and depend on your individual circumstances. We do not guarantee approval, invitations, nominations, appointments, jobs or processing times.</li>
-                <li>Rules change. Always confirm current requirements against the official sources{page.sources.length > 0 ? " listed below" : ""} before you apply.</li>
+                <li>Rules change. Your counsellor confirms the current requirements with the relevant authority before you apply.</li>
               </ul>
             </Notice>
-            {page.sources.length > 0 && (
-              <div className="mt-4">
-                <p className="text-sm font-semibold text-ink">Official sources</p>
-                <ul className="mt-2 space-y-1 text-sm">
-                  {page.sources.map((s) => (
-                    <li key={s.url}>
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand-600 hover:underline">
-                        {s.label}<ExternalLink aria-hidden className="size-3.5" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {page.lastReviewed && <p className="mt-3 text-sm">Last reviewed: <time dateTime={page.lastReviewed}>{reviewDate(page.lastReviewed)}</time></p>}
+            <RegulatoryNotice
+              className="mt-6"
+              variant={page.pipeline === "evisa" ? "evisa" : "standard"}
+              authorities={page.sources.map((s) => s.label)}
+              lastReviewed={page.lastReviewed}
+              href={consultationHref}
+            />
           </ContentSection>
         </article>
         <aside id="enquire" className="scroll-mt-24 space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
           <LandingLeadForm pagePath={page.path} pipeline={page.pipeline} hasDestination={!!page.destination} />
           <p className="text-center text-sm text-ink-soft">
+            {page.pipeline === "corporate" && <>Corporate desk: <a href={`mailto:${site.contact.corporateEmail}`} className="font-semibold text-brand-700">{site.contact.corporateEmail}</a><br /></>}
             Prefer to talk? Call <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-brand-700">{site.contact.phone}</a>
           </p>
         </aside>

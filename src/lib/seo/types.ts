@@ -49,7 +49,7 @@ export type LandingPage = {
   help: string[];
   documents?: string[];
   faqs: Faq[];
-  /** Official government sources the copy must be checked against. */
+  /** Official government sources the copy must be checked against. Pages show `label` as plain text; `url` is for internal review and is never rendered. */
   sources: { label: string; url: string }[];
   /**
    * ISO date the copy was last verified against `sources` by the business.

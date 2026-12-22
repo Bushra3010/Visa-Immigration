@@ -55,7 +55,7 @@ export async function withRetry<T extends { error: unknown }>(op: () => PromiseL
   return result;
 }
 
-export type IntakeLead = { id: string; code: string; assigned_counsellor_id: string | null; status: string; created: boolean };
+export type IntakeLead = { id: string; code: string; assigned_counsellor_id: string | null; status: string; converted_at: string | null; created: boolean };
 
 type LeadFields = Record<string, unknown> & { full_name: string; email: string; mobile: string };
 
@@ -71,7 +71,7 @@ export async function upsertWebsiteLead(
   const email = opts.fields.email.toLowerCase();
   const { data: existing } = await supabase
     .from("leads")
-    .select("id, code, assigned_counsellor_id, status, assessment, source_page, utm")
+    .select("id, code, assigned_counsellor_id, status, converted_at, assessment, source_page, utm")
     .eq("email", email)
     .not("status", "in", CLOSED_STATUSES)
     .order("created_at", { ascending: false })
@@ -105,7 +105,7 @@ export async function upsertWebsiteLead(
       metadata: { source: opts.source, source_page: opts.attribution.sourcePage ?? null, utm: opts.attribution.utm },
     });
     if (actErr) console.error("Failed to log website resubmission", actErr);
-    return { lead: { id: existing.id, code: existing.code, assigned_counsellor_id: existing.assigned_counsellor_id, status: existing.status, created: false } };
+    return { lead: { id: existing.id, code: existing.code, assigned_counsellor_id: existing.assigned_counsellor_id, status: existing.status, converted_at: existing.converted_at, created: false } };
   }
 
   const { data, error } = await withRetry(() =>
@@ -118,7 +118,7 @@ export async function upsertWebsiteLead(
         source_page: opts.attribution.sourcePage ?? null,
         utm: opts.attribution.utm,
       })
-      .select("id, code, assigned_counsellor_id, status")
+      .select("id, code, assigned_counsellor_id, status, converted_at")
       .single(),
   );
   if (error || !data) return { error: error?.message ?? "insert returned no row" };

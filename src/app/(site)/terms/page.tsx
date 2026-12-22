@@ -45,8 +45,13 @@ export default function TermsPage() {
           ),
         },
         {
+          id: "scope",
+          title: "3. Scope of Services & Legal Representation",
+          body: <p>{site.legalScope}</p>,
+        },
+        {
           id: "services",
-          title: "3. Our services and your agreement with us",
+          title: "4. Our services and your agreement with us",
           body: (
             <p>
               The exact services, deliverables, professional charges and refund terms for your case are set out in a written quotation or service agreement that you
@@ -58,7 +63,7 @@ export default function TermsPage() {
         },
         {
           id: "client",
-          title: "4. Your responsibilities",
+          title: "5. Your responsibilities",
           body: (
             <ul>
               <li>Give us complete, accurate and truthful information, and tell us promptly about any change in your circumstances.</li>
@@ -71,12 +76,12 @@ export default function TermsPage() {
         },
         {
           id: "website",
-          title: "5. Using this website",
+          title: "6. Using this website",
           body: (
             <>
               <p>
                 Website content is general information, not legal advice for your case. We work to keep it accurate, but immigration rules change frequently — always
-                confirm requirements with the official government source (linked on our country pages) before you act.
+                confirm requirements with the relevant government authority before you act.
               </p>
               <p>
                 You must not misuse the website, attempt to access other people&apos;s accounts or data, or submit false enquiries. You are responsible for keeping your
@@ -87,7 +92,7 @@ export default function TermsPage() {
         },
         {
           id: "liability",
-          title: "6. Liability",
+          title: "7. Liability",
           body: (
             <p>
               We provide our services with reasonable care and skill. We are not liable for decisions, delays or fee changes by government authorities or third parties,
@@ -98,12 +103,12 @@ export default function TermsPage() {
         },
         {
           id: "privacy",
-          title: "7. Privacy",
+          title: "8. Privacy",
           body: <p>How we collect, use, keep and delete your personal data is explained in our <Link href="/privacy">Privacy Policy</Link>.</p>,
         },
         {
           id: "complaints",
-          title: "8. Complaints, governing law and changes",
+          title: "9. Complaints, governing law and changes",
           body: (
             <>
               <p>If something goes wrong, please use our <Link href="/grievance">grievance redressal procedure</Link> first — we aim to resolve every complaint directly.</p>

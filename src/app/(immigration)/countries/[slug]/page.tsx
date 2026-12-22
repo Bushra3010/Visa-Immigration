@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight, Briefcase, Building2, CalendarDays, CircleCheck, ExternalLink, FileCheck2, FileText, GraduationCap, Hourglass, House,
+  ArrowRight, Briefcase, Building2, CalendarDays, CircleCheck, FileCheck2, FileText, GraduationCap, Hourglass, House,
   Landmark, LockKeyhole, Receipt, Scale, Search, UserRound, UserRoundCheck, Users, BadgeCheck, type LucideIcon,
 } from "lucide-react";
 import { SkylineArt } from "@/components/immigration/skyline-art";
@@ -10,6 +10,7 @@ import { WavingFlag } from "@/components/immigration/waving-flag";
 import { FaqList, JsonLd, faqJsonLd } from "@/components/site/content-blocks";
 import { getContent } from "@/lib/content/store";
 import { landingPagesForDestination } from "@/lib/seo/landing-pages";
+import { RegulatoryNotice } from "@/components/site/regulatory-notice";
 import { APPLICATION_STEPS, OFFICIAL_SOURCES, PROCESSING_NOTE } from "@/lib/content/official-sources";
 import { site, telHref } from "@/lib/site";
 
@@ -270,7 +271,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
                 <p className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Landmark className="size-5 text-brand-700" strokeWidth={1.7} /> Government charges</p>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
                   Visa and application fees, biometrics and any visa-centre charges are set by the {country.name} authorities or their official partners, change from time to time,
-                  and are paid to them. Check the current amounts on the official fee pages linked below.
+                  and are paid to them. Your counsellor confirms the current amounts before you pay.
                 </p>
               </div>
               <div className="rounded-lg border border-line bg-white p-5 shadow-sm">
@@ -296,20 +297,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[slu
 
           <section id="official" aria-labelledby="official-heading" className={divider}>
             <SectionTitle id="official">Official sources</SectionTitle>
-            <p className="mt-3 text-[14.5px] text-ink-soft">Requirements, fees and timelines change. Always confirm them on the official government website before you apply.</p>
-            {(OFFICIAL_SOURCES[country.slug] ?? []).length > 0 ? (
-              <ul className="mt-4 space-y-2">
-                {OFFICIAL_SOURCES[country.slug].map((o) => (
-                  <li key={o.href}>
-                    <a href={o.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-brand-700 hover:underline">
-                      {o.label} <ExternalLink className="size-4" aria-hidden /><span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-[14.5px] text-ink-soft">Your counsellor will share the relevant official government links for {country.name} during your consultation.</p>
-            )}
+            <RegulatoryNotice className="mt-4" authorities={OFFICIAL_SOURCES[country.slug]?.map((o) => o.label)} href={`/consultation${q()}`} />
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={`/consultation${q()}`} className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700"><CalendarDays className="size-4" /> Book a Consultation</Link>
               <Link href={`/eligibility${q()}`} className="inline-flex h-11 items-center gap-2 rounded-lg px-5 text-[14.5px] font-semibold text-ink ring-1 ring-line hover:bg-white">Check My Eligibility</Link>

@@ -54,7 +54,7 @@ export default function GrievancePage() {
           title: "4. If you are not satisfied",
           body: (
             <ul>
-              <li>Consumer complaints: National Consumer Helpline — call 1915 or visit <a href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a>, or approach the appropriate Consumer Commission.</li>
+              <li>Consumer complaints: National Consumer Helpline — call 1915 or visit consumerhelpline.gov.in, or approach the appropriate Consumer Commission.</li>
               <li>Personal data complaints: the Data Protection Board of India, once you have used our procedure.</li>
             </ul>
           ),

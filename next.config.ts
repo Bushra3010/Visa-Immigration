@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     // Proxy buffers request bodies; keep it above the upload limit so files aren't truncated.
     proxyClientMaxBodySize: "11mb",
   },
+  async redirects() {
+    return [{ source: "/terms-and-conditions", destination: "/terms", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

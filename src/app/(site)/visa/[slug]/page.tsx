@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/site/cta-band";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/primitives";
 import { Container } from "@/components/ui/primitives";
+import { RegulatoryNotice } from "@/components/site/regulatory-notice";
 import { OFFICIAL_SOURCES, PROCESSING_NOTE } from "@/lib/content/official-sources";
 import { getContent } from "@/lib/content/store";
 import { site } from "@/lib/site";
@@ -118,7 +119,7 @@ export default async function VisaServicePage({ params }: PageProps<"/visa/[slug
           </ContentSection>
           <ContentSection id="fees" title="Fees & charges">
             <ul className="space-y-3">
-              <li><strong className="text-ink">Government charges</strong> — visa, application, biometrics and visa-centre fees are set by the authorities, change from time to time and are paid to them. Check the official fee page below for current amounts.</li>
+              <li><strong className="text-ink">Government charges</strong> — visa, application, biometrics and visa-centre fees are set by the authorities, change from time to time and are paid to them. Your counsellor confirms the current amounts before you pay.</li>
               <li><strong className="text-ink">NewVisa professional charges</strong> — quoted in writing for your case, separately from government charges and with GST shown, before any work starts. See our <Link href="/refund-policy" className="font-medium text-brand-700 underline">refund &amp; cancellation policy</Link>.</li>
             </ul>
           </ContentSection>
@@ -131,15 +132,7 @@ export default async function VisaServicePage({ params }: PageProps<"/visa/[slug
           </ContentSection>
           <ContentSection id="faqs" title="Frequently asked questions"><FaqList faqs={service.faqs} /></ContentSection>
           <ContentSection id="official" title="Official sources">
-            {country && OFFICIAL_SOURCES[country.slug]?.length ? (
-              <ul className="space-y-2">
-                {OFFICIAL_SOURCES[country.slug].map((o) => (
-                  <li key={o.href}><a href={o.href} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 underline">{o.label}<span className="sr-only"> (opens in a new tab)</span></a></li>
-                ))}
-              </ul>
-            ) : (
-              <p>Your counsellor will share the relevant official government links during your consultation.</p>
-            )}
+            <RegulatoryNotice authorities={country ? OFFICIAL_SOURCES[country.slug]?.map((o) => o.label) : undefined} href={`/consultation?${query}`} />
           </ContentSection>
         </article>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

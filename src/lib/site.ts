@@ -5,7 +5,9 @@ export const site = {
     "Delhi-based visa and immigration consultancy for study, work, visitor, residency and investment visas — check your eligibility, book a consultation and track your case online.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   contact: {
-    email: "newvisallp@gmail.com",
+    email: "info@newvisa.io",
+    /** Employers, HR teams and partners (shown on /corporate-mobility). */
+    corporateEmail: "corporate@newvisa.io",
     phone: "+91 81300 91200",
     /** WhatsApp chat number (international format). Confirm it is registered on WhatsApp Business. */
     whatsapp: "+91 81300 91200",
@@ -28,6 +30,9 @@ export const site = {
     udyam: "UDYAM-DL-04-0061196",
     enterpriseType: "Micro",
   },
+  /** Scope of Services & Legal Representation clause (developer brief §1): footer and Terms. Keep the wording as approved. */
+  legalScope:
+    "New Visa Global Odyssey is an India-based visa, travel, and global mobility consultancy. We provide documentation assistance, application coordination, and administrative guidance. We are not a law firm and do not provide formal legal opinions or courtroom/tribunal representation under foreign jurisdictions. Where regulated legal advice, statutory representation, or appeals are required under destination-country law (such as CICC, MARA, IAA/OISC, or state/federal bar rules), such matters are coordinated strictly through independent, duly licensed overseas attorneys or regulated immigration practitioners.",
   /** Official social profiles. */
   social: {
     linkedin: "https://www.linkedin.com/company/newvisa-global-odyssey/",

@@ -45,6 +45,14 @@ const WHY: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: LockKeyhole, title: "Secure document handling", text: "Documents go into a private, access-controlled client portal — never through ordinary email." },
 ];
 
+/** Corporate & B2B trust block (developer brief §3); details on /corporate-mobility. */
+const CORPORATE: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: Receipt, title: "GST-compliant invoicing", text: `SAC-coded tax invoices (GSTIN ${site.business.gstin}) for corporate travel, MICE and employee relocation.` },
+  { icon: Clock, title: "SLA-driven dedicated desk", text: "One point of contact for HR and procurement teams managing bulk business visas and executive assignments." },
+  { icon: LockKeyhole, title: "NDA & secure portal", text: "Non-disclosure commitments and private, access-controlled uploads for employee passports and company financials." },
+  { icon: Scale, title: "Regulated partner network", text: "Co-counsel workflow with licensed practitioners across Canada, Australia, UK, Schengen, UAE and the USA." },
+];
+
 const shell = "mx-auto w-full max-w-[1240px] px-4 sm:px-6";
 const eyebrow = "text-[13px] font-bold uppercase tracking-[0.14em] text-accent-500";
 const h2 = "mt-2 text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[34px]";
@@ -183,6 +191,22 @@ export default async function HomePage() {
             {site.business.tradeName} · GSTIN {site.business.gstin} · Udyam {site.business.udyam}.{" "}
             <Link href="/about" className="font-semibold text-brand-700 hover:underline">More about us</Link>
           </p>
+        </div>
+      </section>
+
+      {/* Corporate & B2B */}
+      <section aria-labelledby="corporate-heading" className="border-t border-line bg-sage-50 py-16 sm:py-20">
+        <div className={shell}>
+          <SectionHeader id="corporate-heading" kicker="For employers" title="Corporate & B2B mobility" text="Visa and relocation support for HR, procurement and partner teams." action={{ href: "/corporate-mobility", label: "Corporate enquiry" }} />
+          <ul className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CORPORATE.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="rounded-xl border border-line bg-white p-5">
+                <Icon className="size-7 text-brand-600" strokeWidth={1.6} />
+                <h3 className="mt-3 text-[17px] font-bold text-ink">{title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">{text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

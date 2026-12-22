@@ -18,11 +18,14 @@ export const LEGAL_LINKS = [
 const DISCLAIMER =
   "NewVisa is a private visa and immigration consultancy. We are not a government agency. Visa and immigration decisions are made solely by the relevant government authorities, and no outcome or processing time is guaranteed.";
 
+/** Same service as a landing hub (/study-visa, /tourist-visa), so the footer lists only the hub. */
+const COVERED_BY_HUB = ["/study-abroad", "/visit-visa"];
+
 export async function SiteFooter() {
   const { countries } = await getContent();
   const columns = [
     { title: "Destinations", links: [...countries.map((c) => ({ href: `/countries/${c.slug}`, label: c.name })), { href: "/countries", label: "All destinations" }] },
-    { title: "Visa services", links: [...landingHubLinks(), ...SERVICE_NAV.map((s) => ({ href: s.href, label: s.label })), { href: "/visa", label: "All services" }] },
+    { title: "Visa services", links: [...landingHubLinks(), { href: "/corporate-mobility", label: "Corporate & B2B Mobility" }, ...SERVICE_NAV.filter((s) => !COVERED_BY_HUB.includes(s.href)).map((s) => ({ href: s.href, label: s.label })), { href: "/visa", label: "All services" }] },
     ...(TRAVEL_ENABLED ? [{ title: "Travel", links: [{ href: "/flights", label: "Flights" }, { href: "/hotels", label: "Hotels" }, { href: "/flight-hotel", label: "Flight + Hotel" }] }] : []),
     {
       title: "Company",
@@ -72,6 +75,7 @@ export async function SiteFooter() {
             <p>{siteAddress}</p>
             <p><a href={telHref} className="hover:text-white">{site.contact.phone}</a> · <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="hover:text-white">WhatsApp</a></p>
             <p><a href={`mailto:${site.contact.email}`} className="hover:text-white">{site.contact.email}</a></p>
+            <p>Corporate &amp; partners: <a href={`mailto:${site.contact.corporateEmail}`} className="hover:text-white">{site.contact.corporateEmail}</a></p>
             <p className="text-brand-200">{site.contact.hours}</p>
           </address>
         </div>
@@ -87,11 +91,13 @@ export async function SiteFooter() {
         ))}
       </Container>
       <div className="border-t border-brand-700">
-        <Container className="space-y-3 py-6 text-xs text-brand-200">
+        {/* md:pb-24 keeps the floating WhatsApp button off the legal text. */}
+        <Container className="space-y-3 py-6 text-xs text-brand-200 md:pb-24">
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
             {LEGAL_LINKS.map((l) => <Link key={l.href} href={l.href} className="text-brand-100 hover:text-white">{l.label}</Link>)}
           </nav>
           <p className="max-w-4xl">{DISCLAIMER}</p>
+          <p className="max-w-4xl"><strong className="text-brand-100">Scope of Services &amp; Legal Representation:</strong> {site.legalScope}</p>
           <p>
             © {new Date().getFullYear()} {site.business.tradeName} (Proprietor: {site.business.proprietor}) · GSTIN {site.business.gstin} · Udyam {site.business.udyam}
           </p>

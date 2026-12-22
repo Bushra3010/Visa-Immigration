@@ -111,6 +111,7 @@ const STATUS_TONES: Record<string, PillTone> = {
   active: "success", inactive: "neutral",
   advance: "brand", installment: "info", final: "success", other: "neutral",
   due: "warning", upcoming: "neutral", draft: "neutral", sent: "info", signed: "success", expired: "neutral", failed: "danger",
+  requested: "warning", confirmed: "info", no_show: "danger", submitted: "success", revoked: "neutral",
   received: "info", delivered: "success", read: "success", queued: "neutral",
 };
 export function StatusPill({ status, label, className }: { status: string; label?: string; className?: string }) {

@@ -73,7 +73,7 @@ export function DocumentList({ docs, config, viewer }: { docs: DocumentView[]; c
               <StatusPill status={d.status} />
               {d.application && <Link href={`/crm/applications/${d.application.id}`} className="font-mono text-xs text-brand-700">{d.application.code}</Link>}
             </div>
-            <p className="truncate text-xs text-muted">{d.title ? `${d.title} · ` : ""}{d.file_name} · {bytes(d.size_bytes)} · uploaded {fmtDateTime(d.created_at)} by {config.staffName(d.uploaded_by)}</p>
+            <p className="truncate text-xs text-muted">{d.title ? `${d.title} · ` : ""}{d.file_name} · {bytes(d.size_bytes)} · uploaded {fmtDateTime(d.created_at)} by {d.uploaded_by ? config.staffName(d.uploaded_by) : "the client"}</p>
             {d.verified_at && <p className="text-xs text-muted">{d.status === "verified" ? "Verified" : "Reviewed"} by {config.staffName(d.verified_by)} on {fmtDate(d.verified_at)}</p>}
             {d.remarks && <p className={cn("mt-1 rounded-lg px-2 py-1 text-xs", d.status === "rejected" ? "bg-red-50 text-red-800" : "bg-canvas text-ink-soft")}>Remark: {d.remarks}</p>}
           </div>

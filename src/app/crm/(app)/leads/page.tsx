@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Leads" };
 const PAGE_SIZE = 25;
-const SORTS = new Set(["created_at", "full_name", "temperature", "next_follow_up_at"]);
+const SORTS = new Set(["last_enquiry_at", "created_at", "full_name", "temperature", "next_follow_up_at"]);
 
 export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads">) {
   const viewer = await requireCrm("leads.view");
@@ -22,13 +22,13 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
   const config = await getCrmConfig();
   const page = Math.max(1, Number(str("page")) || 1);
   const range = resolveRange({ range: str("range"), from: str("from"), to: str("to") }, "all");
-  const sort = SORTS.has(str("sort")) ? str("sort") : "created_at";
+  const sort = SORTS.has(str("sort")) ? str("sort") : "last_enquiry_at";
   const asc = str("dir") === "asc";
 
   const supabase = await createClient();
   let q = supabase
     .from("leads")
-    .select("id, code, full_name, mobile, email, destination_country, visa_type, source, stage_id, temperature, assigned_counsellor_id, next_follow_up_at, created_at, converted_at", { count: "exact" })
+    .select("id, code, full_name, mobile, email, destination_country, visa_type, source, stage_id, temperature, assigned_counsellor_id, next_follow_up_at, created_at, last_enquiry_at, converted_at", { count: "exact" })
     .order(sort, { ascending: asc, nullsFirst: false })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -38,6 +38,11 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
     const digits = term.replace(/\D/g, "");
     const ors = [`full_name.ilike.*${term}*`, `email.ilike.*${term}*`, `code.ilike.*${term}*`, `mobile.ilike.*${term}*`];
     if (digits.length >= 4) ors.push(`mobile_digits.ilike.*${digits.slice(-10)}*`, `whatsapp.ilike.*${digits.slice(-10)}*`);
+    // Booking references (CN-000002) aren't on the lead itself.
+    if (/^CN-?\d+$/i.test(term)) {
+      const { data: bookings } = await supabase.from("consultations").select("lead_id").ilike("code", `*${term.replace(/^CN-?/i, "")}`).not("lead_id", "is", null).limit(20);
+      if (bookings?.length) ors.push(`id.in.(${bookings.map((b) => b.lead_id).join(",")})`);
+    }
     q = q.or(ors.join(","));
   }
   if (str("stage")) q = q.eq("stage_id", str("stage"));
@@ -63,7 +68,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
     id: l.id, code: l.code, full_name: l.full_name, mobile: l.mobile, email: l.email,
     country: config.label("destination_country", l.destination_country), visa: config.label("visa_category", l.visa_type), source: config.label("lead_source", l.source),
     stage: l.stage_id && config.stageById.get(l.stage_id) ? { name: config.stageById.get(l.stage_id)!.name, color: config.stageById.get(l.stage_id)!.color } : null,
-    temperature: l.temperature, assignee: config.staffName(l.assigned_counsellor_id), follow_up: l.next_follow_up_at, created_at: l.created_at, converted: !!l.converted_at,
+    temperature: l.temperature, assignee: config.staffName(l.assigned_counsellor_id), follow_up: l.next_follow_up_at, created_at: l.created_at, last_enquiry_at: l.last_enquiry_at, converted: !!l.converted_at,
   }));
   const exportHref = `/api/crm/reports/leads?range=${range.key}${range.key === "custom" ? `&from=${range.fromDate}&to=${range.toDate}` : ""}`;
 
@@ -81,7 +86,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
       <FilterBar action="/crm/leads">
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <input name="q" defaultValue={str("q")} placeholder="Name, phone, email, lead ID" className={`${filterControl} w-full pl-9`} aria-label="Search" />
+          <input name="q" defaultValue={str("q")} placeholder="Name, phone, email, LD- or CN- ID" className={`${filterControl} w-full pl-9`} aria-label="Search" />
         </div>
         <AutoSubmit>
           <select name="stage" defaultValue={str("stage")} className={filterControl} aria-label="Stage">
@@ -117,6 +122,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
         <button className={buttonClass("primary", "sm")}>Search</button>
         {Object.keys(sp).length > 0 && <Link href="/crm/leads" className="text-sm text-muted hover:text-ink">Reset</Link>}
       </FilterBar>
+      {error && <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">Leads could not be loaded, so this list is incomplete. Refresh the page; if it stays like this, check that the latest database migration has been applied.</p>}
       <LeadsTable rows={rows} params={sp} canAssign={can(viewer, "leads.assign") || can(viewer, "leads.reassign")} staff={staff.map((s) => ({ id: s.id, name: s.full_name ?? s.email ?? "" }))} />
       <Pagination page={page} pageSize={PAGE_SIZE} total={count ?? 0} base="/crm/leads" params={sp} />
     </>

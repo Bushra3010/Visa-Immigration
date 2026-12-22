@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { PageHero } from "@/components/site/content-blocks";
 import { Container, Section } from "@/components/ui/primitives";
 
-export const LEGAL_UPDATED = "30 November 2026";
+export const LEGAL_UPDATED = "22 December 2026";
 
 /** Shared layout for policy pages: readable measure, on-page contents, related policies. */
 export function LegalPage({ title, description, sections, children }: {

@@ -1,8 +1,7 @@
 /**
- * Official government sources per destination (Change Brief §3). Linked from
- * country pages so visitors can confirm current requirements, fees and
- * processing times at the source. Countries added in the CMS without an entry
- * show a general "check the official website" note instead.
+ * Official government sources per destination (Change Brief §3). Public
+ * pages show the authority names as plain text only; `href` is an internal
+ * record for whoever reviews the copy and must never be rendered as a link.
  */
 export type OfficialSource = { label: string; href: string };
 

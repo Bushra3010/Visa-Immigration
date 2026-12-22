@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
 
@@ -13,6 +14,7 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
  * form events are sent by the forms themselves.
  */
 export function Analytics() {
+  const pathname = usePathname();
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]");
@@ -26,7 +28,8 @@ export function Analytics() {
     return () => document.removeEventListener("click", onClick, { capture: true });
   }, []);
 
-  if (!GA_ID) return null;
+  // These URLs contain a private token, which must not reach Google.
+  if (!GA_ID || /^\/(client|pay)\//.test(pathname)) return null;
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />

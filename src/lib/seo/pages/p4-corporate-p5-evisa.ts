@@ -129,6 +129,59 @@ export const P4_PAGES: LandingPage[] = [
     related: ["/global-mobility", "/intra-company-transfer-visa", "/corporate-work-permit"],
   },
 
+  // ------------------------------------------------------------------ Corporate & B2B mobility desk (developer brief §3)
+  {
+    path: "/corporate-mobility",
+    priority: 4,
+    pipeline: "corporate",
+    label: "Corporate & B2B Mobility",
+    title: "Corporate & B2B Mobility Desk — GST Invoicing & NDA",
+    description: "Corporate mobility desk for HR and procurement teams in India: business visas and executive assignments, GST tax invoices, NDA and one point of contact.",
+    h1: "Corporate & B2B Mobility",
+    intro: "One desk for your company's business visas, executive assignments and employee relocation, with GST invoicing, confidentiality terms and a named contact for your HR and procurement teams.",
+    keywords: ["corporate mobility services India", "B2B visa services", "corporate visa desk", "bulk business visa assistance", "employee relocation visa support"],
+    audience: [
+      "HR and global-mobility teams managing travel or assignments for several employees",
+      "Procurement and finance teams that need a GST-registered vendor and a clear scope of work",
+      "Companies arranging meetings, incentives, conferences and exhibitions (MICE) abroad",
+      "Travel, education and relocation businesses that want a visa documentation partner",
+    ],
+    sections: [
+      {
+        heading: "GST-compliant corporate invoicing",
+        body: ["We issue SAC-coded tax invoices from New Visa Global Odyssey (GSTIN 07AQUPG7824J1Z9) for corporate travel, MICE and employee relocation services, so that your company can claim Input Tax Credit wherever it is eligible under GST law. Government and visa-centre fees are shown separately from our professional charges."],
+      },
+      {
+        heading: "SLA-driven turnaround and a dedicated desk",
+        body: ["Your HR and procurement teams get a single point of contact for bulk business visas and executive assignments. Our own turnaround for document checks and file preparation is agreed in writing before work starts. Embassy and government processing times are outside our control and are not part of that commitment."],
+      },
+      {
+        heading: "NDA and secure document handling",
+        body: ["We work under strict non-disclosure commitments. Employee passports and company financials are uploaded through a private, access-controlled client portal over an encrypted connection, never through this enquiry form or ordinary email."],
+      },
+      {
+        heading: "Regulated global partner network",
+        body: ["NewVisa is not a law firm. Where a destination requires regulated advice or representation, we follow a transparent co-counsel workflow with independent, licensed immigration practitioners across Canada, Australia, the UK, the Schengen area, the UAE and the USA. You are told who is acting and in what capacity."],
+      },
+    ],
+    help: [
+      "Route and visa-category check for each traveller or assignee",
+      "One checklist for the company and one for each employee",
+      "Preparation and review of invitation letters, cover letters and employer documents",
+      "Status updates to your HR contact throughout",
+      "GST tax invoices with professional charges shown separately from government fees",
+    ],
+    faqs: [
+      { question: "Can we get a GST invoice for visa services?", answer: "Yes. We issue SAC-coded tax invoices with your company's GSTIN. Whether Input Tax Credit is available depends on your business and how the service is used, so please confirm it with your tax adviser." },
+      { question: "Will you sign our company's NDA?", answer: "Yes, we can work under a non-disclosure agreement. Share your standard version with the corporate desk before you send any employee documents." },
+      { question: "Do your turnaround commitments cover the embassy's decision?", answer: "No. They cover our own work, such as document review and file preparation. Decisions and processing times belong to the embassy or government authority." },
+      { question: "How do employees share their documents?", answer: "Through a private upload link or the client portal once your company is onboarded. Please do not attach passports or financial documents to an email or the enquiry form." },
+    ],
+    sources: [],
+    lastReviewed: "2026-12-22",
+    related: ["/corporate-immigration", "/global-mobility", "/intra-company-transfer-visa", "/corporate-work-permit"],
+  },
+
   // ------------------------------------------------------------------ Global mobility
   {
     path: "/global-mobility",

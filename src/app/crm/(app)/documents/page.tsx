@@ -29,7 +29,8 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/crm/do
     .order("created_at", { ascending: status === "pending" }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status !== "all") q = q.eq("status", status);
   if (str("type")) q = q.eq("doc_type", str("type"));
-  if (str("uploader")) q = q.eq("uploaded_by", str("uploader") === "me" ? viewer.id : str("uploader"));
+  if (str("uploader") === "client") q = q.is("uploaded_by", null);
+  else if (str("uploader")) q = q.eq("uploaded_by", str("uploader") === "me" ? viewer.id : str("uploader"));
   const { data, count: total } = await q;
   const canVerify = can(viewer, "documents.approve") || can(viewer, "documents.edit");
 
@@ -44,7 +45,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/crm/do
         <input type="hidden" name="status" value={status} />
         <AutoSubmit>
           <select name="type" defaultValue={str("type")} className={filterControl} aria-label="Document type"><option value="">All document types</option>{config.options.document_type.map((o) => <option key={o.id} value={o.key}>{o.label}</option>)}</select>
-          <select name="uploader" defaultValue={str("uploader")} className={filterControl} aria-label="Uploaded by"><option value="">Uploaded by anyone</option><option value="me">Uploaded by me</option>{config.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select>
+          <select name="uploader" defaultValue={str("uploader")} className={filterControl} aria-label="Uploaded by"><option value="">Uploaded by anyone</option><option value="client">Uploaded by the client</option><option value="me">Uploaded by me</option>{config.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select>
         </AutoSubmit>
       </FilterBar>
       <div className="rounded-2xl border border-line bg-white shadow-xs">
@@ -65,7 +66,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/crm/do
                       {owner && <Link href={owner.href} className="text-sm font-normal text-brand-700 hover:underline">{owner.name} <span className="font-mono text-xs">{owner.code}</span></Link>}
                       {app && <Link href={`/crm/applications/${app.id}`} className="font-mono text-xs text-muted hover:text-brand-700">{app.code}</Link>}
                     </p>
-                    <p className="truncate text-xs text-muted">{d.title ? `${d.title} · ` : ""}{d.file_name} · {bytes(d.size_bytes)} · {fmtDateTime(d.created_at)} by {config.staffName(d.uploaded_by)}</p>
+                    <p className="truncate text-xs text-muted">{d.title ? `${d.title} · ` : ""}{d.file_name} · {bytes(d.size_bytes)} · {fmtDateTime(d.created_at)} by {d.uploaded_by ? config.staffName(d.uploaded_by) : "the client"}</p>
                     {d.remarks && <p className="mt-1 text-xs text-red-700">Remark: {d.remarks}</p>}
                   </div>
                   <DocumentActions id={d.id} status={d.status} canVerify={canVerify} canDelete={can(viewer, "documents.delete")} />

@@ -24,7 +24,7 @@ export const buildNav = (countries: { slug: string; name: string }[]): NavGroup[
   },
   {
     label: "Visa Services",
-    items: [{ href: "/visa", label: "All visa services" }, ...SERVICE_NAV.map((s) => ({ href: s.href, label: s.label }))],
+    items: [{ href: "/visa", label: "All visa services" }, { href: "/corporate-mobility", label: "Corporate & B2B Mobility" }, ...SERVICE_NAV.map((s) => ({ href: s.href, label: s.label }))],
   },
   // Priority services from the SEO brief (P1 skilled & PR first). Empty until pages are reviewed on the live site.
   ...(landingHubLinks().length > 0 ? [{ label: "Popular Routes", items: landingHubLinks() }] : []),

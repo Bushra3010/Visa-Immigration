@@ -9,7 +9,7 @@ import { crmLogout } from "@/lib/crm/actions/auth";
 import { Avatar } from "./blocks";
 import { MobileNav, Sidebar, type NavGroup } from "./nav";
 
-export type CrmCounts = { followUps: number; intakeFailures?: number };
+export type CrmCounts = { followUps: number; intakeFailures?: number; consultations?: number };
 
 export function navFor(viewer: CrmViewer, counts: CrmCounts): NavGroup[] {
   const groups: NavGroup[] = [
@@ -18,6 +18,7 @@ export function navFor(viewer: CrmViewer, counts: CrmCounts): NavGroup[] {
       label: "Sales",
       items: [
         can(viewer, "leads.view") && { href: "/crm/leads", label: "Leads", icon: "leads" },
+        can(viewer, "leads.view") && { href: "/crm/consultations", label: "Consultations", icon: "consultations", badge: counts.consultations },
         can(viewer, "pipeline.view") && can(viewer, "leads.view") && { href: "/crm/pipeline", label: "Pipeline", icon: "pipeline" },
         { href: "/crm/follow-ups", label: "Follow-ups & Tasks", icon: "followups", badge: counts.followUps },
         can(viewer, "whatsapp.view") && { href: "/crm/whatsapp", label: "WhatsApp", icon: "whatsapp" },
@@ -89,7 +90,7 @@ export function CrmShell({ viewer, counts, children }: { viewer: CrmViewer; coun
           {can(viewer, "leads.view") ? (
             <form action="/crm/leads" className="relative max-w-md flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              <input name="q" type="search" placeholder="Search leads by name, phone, email or ID…" aria-label="Search leads"
+              <input name="q" type="search" placeholder="Search leads by name, phone, email or ID (LD-, CN-)…" aria-label="Search leads"
                 className="h-10 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm placeholder:text-muted focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100" />
             </form>
           ) : <div className="flex-1" />}

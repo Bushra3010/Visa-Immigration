@@ -180,7 +180,8 @@ export async function bookConsultation(_prev: FormState<LeadResult>, formData: F
   );
   if (error || !consultation) return fail(`consultation insert failed (lead ${lead.code}): ${error?.message ?? "no row"}`);
 
-  if (["new", "contacted", "qualified"].includes(lead.status)) {
+  // Existing customers stay in their won stage; the booking itself is listed under CRM → Consultations.
+  if (!lead.converted_at && ["new", "contacted", "qualified"].includes(lead.status)) {
     await supabase.from("leads").update({ status: "consultation_scheduled" }).eq("id", lead.id);
   }
 

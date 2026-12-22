@@ -23,6 +23,7 @@ export default async function ContactPage() {
           <aside className="rounded-xl border border-line bg-white p-6 text-sm">
             <p className="font-semibold text-ink">Reach us directly</p>
             <p className="mt-3 text-ink-soft">Email<br /><a className="text-brand-600" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
+            <p className="mt-3 text-ink-soft">Corporate &amp; partners<br /><a className="text-brand-600" href={`mailto:${site.contact.corporateEmail}`}>{site.contact.corporateEmail}</a></p>
             <p className="mt-3 text-ink-soft">Phone<br /><a className="text-brand-600" href={telHref} data-track-location="contact_page">{site.contact.phone}</a></p>
             <p className="mt-3 text-ink-soft">WhatsApp<br /><a className="text-brand-600" href={whatsappHref()} target="_blank" rel="noopener noreferrer" data-track-location="contact_page">Chat with us</a></p>
             <p className="mt-3 text-ink-soft">Office<br /><span className="text-ink">{siteAddress}</span></p>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileDown, FileSignature, Phone, Printer, Receipt, Trash2 } from "lucide-react";
+import { FileDown, FileSignature, Link2, Phone, Printer, Receipt, Trash2 } from "lucide-react";
 import { Empty, KV, PageHeader, Panel, StatCard, StatusPill, Table, Tabs, TBody, Td, THead, Th, TintBadge, Tr } from "@/components/crm/blocks";
 import { AddItemForm, CopyButton, MarkAgreementSigned, PaymentLinkForm, PaymentPlanEditor, type ServiceOption } from "@/components/crm/billing";
+import { ClientProfilePanel, type ClientProfileRow } from "@/components/crm/client-profile-panel";
 import { CustomerEditForm, NewApplicationModal, PaymentForm } from "@/components/crm/customer-forms";
 import { ActionButton, ConfirmButton, CrmForm } from "@/components/crm/interactive";
 import { WhatsAppComposer, WhatsAppThread, type WaMessage } from "@/components/crm/whatsapp";
@@ -13,7 +14,7 @@ import { buttonClass } from "@/components/ui/button";
 import { cancelPaymentLink, generateAgreement, removeCustomerItem, setAgreementStatus } from "@/lib/crm/actions/billing";
 import { deleteCustomer, deletePayment } from "@/lib/crm/actions/customers";
 import { allocateInstallments, gstSummary } from "@/lib/crm/billing";
-import { istToday } from "@/lib/crm/dates";
+import { istToday, nowMs } from "@/lib/crm/dates";
 import { env } from "@/lib/env";
 import { paymentLinkGatewayId } from "@/lib/payments/payment-links";
 import { whatsappTemplates } from "@/lib/crm/whatsapp";
@@ -60,6 +61,13 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
     can(viewer, "expenses.view") ? supabase.from("crm_expenses").select("id, code, title, category, amount, expense_date, status").eq("customer_id", id).order("expense_date", { ascending: false }) : Promise.resolve({ data: [] }),
   ]);
 
+  // The profile holds passport and family details, so customers.view alone isn't enough (same rule as RLS).
+  const canSeeProfile = can(viewer, "documents.view") || can(viewer, "customers.edit");
+  const canManageLink = can(viewer, "customers.edit") || can(viewer, "customers.create");
+  const { data: profile } = canSeeProfile
+    ? await supabase.from("crm_client_profiles").select("token, status, expires_at, data, declaration, first_opened_at, last_saved_at, submitted_at").eq("customer_id", id).maybeSingle()
+    : { data: null };
+
   const staff = staffOptions(config);
   const opts = (kind: "visa_category" | "destination_country" | "document_type" | "payment_mode" | "application_status") => config.options[kind].filter((o) => o.is_active).map((o) => ({ value: o.key, label: o.label }));
   const appOpts = (apps.data ?? []).map((a) => ({ value: a.id, label: `${a.code} — ${config.label("destination_country", a.destination_country)}` }));
@@ -86,6 +94,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         description={<span className="font-mono">{c.code} · Lead <Link className="text-brand-700 hover:underline" href={`/crm/leads/${c.lead_id}`}>{c.lead_code}</Link>{c.reference_no && <> · Ref {c.reference_no}</>}{c.application_ref && <> · App. ref {c.application_ref}</>}{c.sla_due_date && <> · <span className={slaOverdue ? "font-sans font-semibold text-danger" : "font-sans"}>SLA {slaOverdue ? "overdue since" : "due"} {fmtDate(c.sla_due_date)}</span></>}</span>}
         actions={<>
           {c.mobile && <a href={`tel:${c.mobile}`} className={buttonClass("secondary", "sm")}><Phone className="size-4" />Call</a>}
+          {canSeeProfile && canManageLink && <Link href={`/crm/customers/${id}?tab=profile`} className={buttonClass(profile ? "secondary" : "primary", "sm")}><Link2 className="size-4" />Client link</Link>}
           {can(viewer, "customers.edit") && <CustomerEditForm values={c} staff={staff} visas={opts("visa_category")} countries={opts("destination_country")} customFields={customFields} canEditPackage={can(viewer, "finance.view") || can(viewer, "payments.edit")} currency={config.currency} packageFromServices={(items.data ?? []).length > 0} />}
           {can(viewer, "payments.create") && <PaymentForm customerId={id} modes={opts("payment_mode")} applications={appOpts} staff={staff} viewerId={viewer.id} currency={config.currency} balance={balance} />}
           {can(viewer, "customers.delete") && (
@@ -104,6 +113,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
 
       <Tabs base={`/crm/customers/${id}`} params={sp} active={tab} tabs={[
         { key: "overview", label: "Overview" },
+        ...(canSeeProfile ? [{ key: "profile", label: "Client profile" }] : []),
         ...(fin ? [{ key: "billing", label: "Services & billing", count: items.data?.length ?? 0 }] : []),
         ...(can(viewer, "payments.view") ? [{ key: "payments", label: "Payments", count: payments.data?.length ?? 0 }] : []),
         { key: "agreements", label: "Agreements", count: agreements.data?.length ?? 0 },
@@ -140,6 +150,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             ) : <p className="text-sm text-muted">No visa applications yet.</p>}
           </Panel>
         </div>
+      )}
+
+      {tab === "profile" && canSeeProfile && (
+        <ClientProfilePanel customer={c} profile={profile as ClientProfileRow | null} company={config.company.name} canManage={canManageLink}
+          canSend={canManageLink && can(viewer, "whatsapp.create") && isWhatsAppConfigured()} now={nowMs()} />
       )}
 
       {tab === "billing" && fin && (

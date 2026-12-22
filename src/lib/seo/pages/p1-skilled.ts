@@ -33,6 +33,10 @@ const DE_SOURCES = {
   opportunityCard: { label: "Make it in Germany — Opportunity Card", url: "https://www.make-it-in-germany.com/en/visa-residence/types/job-search-opportunity-card" },
   blueCard: { label: "Make it in Germany — EU Blue Card", url: "https://www.make-it-in-germany.com/en/visa-residence/types/eu-blue-card" },
   skilledAct: { label: "Make it in Germany — Skilled Immigration Act", url: "https://www.make-it-in-germany.com/en/visa-residence/skilled-immigration-act" },
+  // Copy was checked against these on 2026-12-22: AufenthG §§18, 18a-c, 18g, 18i, 20a, 20b, 30, 32; BeschV §6.
+  residenceAct: { label: "German Residence Act (Aufenthaltsgesetz)", url: "https://www.gesetze-im-internet.de/aufenthg_2004/" },
+  employmentRegulation: { label: "German Employment Regulation (Beschäftigungsverordnung)", url: "https://www.gesetze-im-internet.de/beschv_2013/__6.html" },
+  bamfBlueCard: { label: "Federal Office for Migration and Refugees (BAMF) — EU Blue Card", url: "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html" },
   recognition: { label: "Recognition in Germany — official recognition portal", url: "https://www.anerkennung-in-deutschland.de/html/en/" },
 };
 
@@ -527,22 +531,22 @@ export const P1_PAGES: LandingPage[] = [
       {
         heading: "Two ways to qualify",
         bullets: [
-          "As a skilled worker — your foreign qualification is fully recognised in Germany, so you qualify without needing points.",
+          "As a skilled worker — your foreign qualification is recognised in Germany, or your degree is comparable to a German one, so you qualify without needing points.",
           "Through the points system — you meet the basic requirements and reach the minimum number of points for factors such as qualification, professional experience, language skills, age and a connection to Germany.",
         ],
       },
       {
         heading: "Basic requirements for the points route",
         bullets: [
-          "A university degree, or a vocational qualification of the minimum length the rules specify, that is recognised by the state in the country where you obtained it",
-          "Basic German or good English language skills at the level the rules specify",
-          "Proof that you can support yourself during your stay, for example through a blocked account or a part-time employment contract",
+          "A university degree, or a vocational qualification from at least two years of training, that is recognised by the state in the country where you obtained it",
+          "Basic German (A1) or English at level B2 or above",
+          "Proof that you can support yourself during your stay, for example through a blocked account, a declaration of commitment or a part-time employment contract",
         ],
       },
       {
         heading: "What the Opportunity Card allows",
         body: [
-          "The card is issued for a limited period for the purpose of finding qualified employment. During that time you may take part-time work within the permitted weekly hours and do short trial jobs with prospective employers. Once you find qualified employment you apply to change to a residence permit for work, such as a skilled worker permit or an EU Blue Card.",
+          "The card is first issued for up to one year for the purpose of finding qualified employment. During that time you may work up to 20 hours a week on average and do trial jobs of up to two weeks each with prospective employers. Once you find qualified employment you apply to change to a residence permit for work, such as a skilled worker permit or an EU Blue Card.",
           "The Opportunity Card is a job-search permit. It is not a work permit for a specific job and it is not permanent residence.",
         ],
       },
@@ -574,7 +578,8 @@ export const P1_PAGES: LandingPage[] = [
       { question: "Is the Opportunity Card the same as the old job seeker visa?", answer: "No. The Opportunity Card was introduced under Germany's reformed Skilled Immigration Act and has its own points system and work rights. We advise on the route that applies to you today." },
       { question: "Does the card guarantee a job?", answer: "No. It gives you time in Germany to search. Finding employment depends on your profile and the job market, and NewVisa does not provide or guarantee jobs." },
     ],
-    sources: [DE_SOURCES.opportunityCard, DE_SOURCES.recognition],
+    sources: [DE_SOURCES.residenceAct, DE_SOURCES.opportunityCard, DE_SOURCES.recognition],
+    lastReviewed: "2026-12-22",
     related: ["/germany/skilled-immigration", "/germany/eu-blue-card"],
   },
   {
@@ -602,7 +607,7 @@ export const P1_PAGES: LandingPage[] = [
         bullets: [
           "Skilled workers with an academic qualification — a recognised or comparable university degree and a qualified job offer.",
           "Skilled workers with vocational training — a foreign vocational qualification recognised as equivalent to German training, and a qualified job offer.",
-          "Workers with practical professional experience — in certain cases, a state-recognised foreign qualification plus professional experience and a job offer meeting the conditions set in the rules.",
+          "Workers with practical professional experience — in certain cases, a state-recognised foreign qualification plus at least two years of relevant experience in the last five years and a job offer meeting the salary condition set in the rules.",
         ],
       },
       {
@@ -611,6 +616,10 @@ export const P1_PAGES: LandingPage[] = [
           "Recognition is the step that decides which route is open to you. University degrees are checked against the anabin database or through a Statement of Comparability from the Central Office for Foreign Education (ZAB). Vocational qualifications are assessed by the competent German authority for the profession. Regulated professions, such as many healthcare roles, need formal recognition or a licence before you can work.",
           "Where recognition is only partial, Germany also offers routes to complete it after arrival, such as a recognition partnership with an employer.",
         ],
+      },
+      {
+        heading: "Applicants aged 45 or over",
+        body: ["If you are 45 or older when you first apply for this permit, German law also asks for a minimum salary, which is revised every year, or proof of adequate pension provision."],
       },
       {
         heading: "How this differs from other German routes",
@@ -638,7 +647,8 @@ export const P1_PAGES: LandingPage[] = [
       { question: "Is German language required for a work visa?", answer: "It depends on the route and the profession. Some routes have no formal language requirement for the visa, while regulated professions usually require German. Employers often set their own requirement." },
       { question: "Can my family join me?", answer: "Spouses and children of skilled workers can usually apply for family reunification, subject to the conditions that apply to your permit." },
     ],
-    sources: [DE_SOURCES.skilledAct, DE_SOURCES.recognition],
+    sources: [DE_SOURCES.residenceAct, DE_SOURCES.employmentRegulation, DE_SOURCES.skilledAct, DE_SOURCES.recognition],
+    lastReviewed: "2026-12-22",
     related: ["/germany/opportunity-card", "/germany/eu-blue-card"],
   },
   {
@@ -662,7 +672,7 @@ export const P1_PAGES: LandingPage[] = [
         heading: "EU Blue Card requirements",
         bullets: [
           "A German degree, or a foreign degree that is recognised or comparable to a German one",
-          "A concrete job offer or contract of at least the minimum duration set in the rules",
+          "A concrete job offer or contract for at least six months",
           "A job that matches your qualification",
           "A gross annual salary at or above the threshold that applies to your occupation — thresholds are revised every year",
         ],
@@ -676,7 +686,7 @@ export const P1_PAGES: LandingPage[] = [
       {
         heading: "Why applicants choose the Blue Card",
         bullets: [
-          "Earlier eligibility for a permanent settlement permit than most work permits, with a shorter period for those with German language skills",
+          "Earlier eligibility for a permanent settlement permit: after 27 months in Blue Card employment, or 21 months with German at level B1, if the other conditions are met",
           "Favourable family reunification rules",
           "Easier movement to other EU countries after a qualifying period",
         ],
@@ -707,7 +717,8 @@ export const P1_PAGES: LandingPage[] = [
       { question: "Can IT professionals get a Blue Card without a degree?", answer: "Germany allows IT specialists with sufficient recent professional experience at an appropriate level to qualify in some cases without a formal degree. The conditions are specific, so we check your experience against them." },
       { question: "Does the EU Blue Card let me work anywhere in the EU?", answer: "No. A Blue Card issued by Germany is a German residence permit. It makes a later move to another EU country easier, but each country issues its own Blue Card under its own conditions." },
     ],
-    sources: [DE_SOURCES.blueCard, DE_SOURCES.recognition],
+    sources: [DE_SOURCES.residenceAct, DE_SOURCES.bamfBlueCard, DE_SOURCES.blueCard, DE_SOURCES.recognition],
+    lastReviewed: "2026-12-22",
     related: ["/germany/skilled-immigration", "/germany/opportunity-card"],
   },
 ];

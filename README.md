@@ -143,6 +143,20 @@ Staff-only CRM inside the same app (no public sign-up). Sign in at `/crm/login` 
 - **Security:** Supabase Auth (hashed passwords, sessions); RBAC in `crm_roles` / `crm_role_permissions` enforced by RLS (`crm_can()`, `crm_in_scope()`) as well as in server actions and the UI; files in the private `crm-documents` bucket are served only via short-lived signed URLs after an RLS check; every change is written to `audit_logs`.
 - **Code:** `src/app/crm`, `src/components/crm`, `src/lib/crm` (actions, permissions, reports, xlsx writer).
 
+### Consultations & client profile links (migration `20261222000001`)
+
+Apply this migration **before** deploying the code: the leads list sorts by a column it adds.
+
+- **Consultations** (`/crm/consultations`, needs `leads.view`): every website booking (`CN-…`), its lead
+  (`LD-…`), status and time. Staff see bookings of the leads they can see, so unassigned ones are visible only
+  to roles with the "all" data scope until someone assigns the lead. A repeat enquiry from a known email updates the existing lead
+  and moves it back to the top (`leads.last_enquiry_at`). The leads search accepts CN- numbers.
+- **Client link** (customer page → Client profile): a private `/client/<token>` page, valid 30 days, where the
+  client fills in their profile and uploads documents without an account. On submit, empty customer/lead fields
+  are filled, files wait in Documents for verification and the consultant gets a follow-up task. Staff can
+  reopen, replace or turn off the link. Code: `src/lib/crm/client-profile.ts` (form definition),
+  `src/lib/crm/actions/client-portal.ts` (public actions), `client-links.ts` (staff actions).
+
 ### Billing, agreements, online payments & WhatsApp (migration `20261208000001`)
 
 - **Customer ID / GST / reference no.** — every customer keeps its `CUS-…` ID; customers also get a

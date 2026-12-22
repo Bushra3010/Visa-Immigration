@@ -15,7 +15,7 @@ import { useToast } from "./toast";
 
 export type LeadRowView = {
   id: string; code: string; full_name: string; mobile: string; email: string | null; country: string; visa: string; source: string;
-  stage: { name: string; color: string } | null; temperature: string; assignee: string; follow_up: string | null; created_at: string; converted: boolean;
+  stage: { name: string; color: string } | null; temperature: string; assignee: string; follow_up: string | null; created_at: string; last_enquiry_at: string; converted: boolean;
 };
 
 export function LeadsTable({ rows, params, canAssign, staff }: {
@@ -72,7 +72,7 @@ export function LeadsTable({ rows, params, canAssign, staff }: {
             <SortTh label="Priority" column="temperature" base="/crm/leads" params={params} />
             <Th>Assigned</Th>
             <SortTh label="Next follow-up" column="next_follow_up_at" base="/crm/leads" params={params} />
-            <SortTh label="Created" column="created_at" base="/crm/leads" params={params} />
+            <SortTh label="Last enquiry" column="last_enquiry_at" base="/crm/leads" params={params} />
           </THead>
           <TBody>
             {rows.map((l) => {
@@ -96,7 +96,7 @@ export function LeadsTable({ rows, params, canAssign, staff }: {
                   <Td><StatusPill status={l.temperature} /></Td>
                   <Td className={cn("text-xs", l.assignee === "Unassigned" ? "font-medium text-warning" : "text-ink-soft")}>{l.assignee}</Td>
                   <Td className={cn("whitespace-nowrap text-xs", overdue ? "font-semibold text-danger" : "text-ink-soft")}>{l.follow_up ? fmtDateTime(l.follow_up) : "—"}{overdue && <span className="block text-[10px] uppercase">Overdue</span>}</Td>
-                  <Td className="whitespace-nowrap text-xs text-muted">{fmtDate(l.created_at)}</Td>
+                  <Td className="whitespace-nowrap text-xs text-muted">{fmtDate(l.last_enquiry_at)}{new Date(l.last_enquiry_at).getTime() - new Date(l.created_at).getTime() > 60_000 && <span className="block text-[11px] font-medium text-brand-700">Enquired again · first {fmtDate(l.created_at)}</span>}</Td>
                 </Tr>
               );
             })}

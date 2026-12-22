@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mail, MessageCircle, Pencil, Phone, Trash2 } from "lucide-react";
 import { KV, PageHeader, Panel, StatusPill, Tabs, TintBadge } from "@/components/crm/blocks";
+import { ConsultationActions } from "@/components/crm/consultations";
 import { ConfirmButton } from "@/components/crm/interactive";
 import { AssignLead, ConvertLead, StagePath } from "@/components/crm/lead-controls";
 import { ActivityForm, DocumentUpload, FollowUpForm } from "@/components/crm/record-actions";
@@ -14,6 +15,7 @@ import { isWhatsAppConfigured, whatsappGateway } from "@/lib/whatsapp/gateway";
 import { deleteLead } from "@/lib/crm/actions/leads";
 import { can, requireCrm } from "@/lib/crm/auth";
 import { getCrmConfig } from "@/lib/crm/config";
+import { splitIst } from "@/lib/crm/dates";
 import { fmtDate, fmtDateTime, relativeTime, titleCase } from "@/lib/crm/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,7 +32,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
   const { data: lead } = await supabase.from("leads").select("*").eq("id", id).maybeSingle();
   if (!lead) notFound();
 
-  const [activities, followUps, docs, history, customer, waRes] = await Promise.all([
+  const [activities, followUps, docs, history, customer, waRes, bookings] = await Promise.all([
     supabase.from("lead_activities").select("id, kind, body, metadata, actor_id, created_at").eq("lead_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("crm_follow_ups").select("id, title, type, notes, due_at, status, outcome, assigned_to, completed_at, created_by").eq("lead_id", id).order("due_at", { ascending: false }),
     can(viewer, "documents.view")
@@ -39,6 +41,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
     supabase.from("crm_lead_history").select("id, event, actor_id, from_stage_id, to_stage_id, changes, note, created_at").eq("lead_id", id).order("created_at", { ascending: false }).limit(200),
     lead.converted_at ? supabase.from("crm_customers").select("id, code").eq("lead_id", id).maybeSingle() : Promise.resolve({ data: null }),
     can(viewer, "whatsapp.view") ? supabase.from("crm_whatsapp_messages").select("id, direction, body, status, error, created_at, sent_by, contact_name").eq("lead_id", id).order("created_at", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
+    supabase.from("consultations").select("id, code, preferred_at, consultation_type, status, notes, created_at").eq("lead_id", id).order("created_at", { ascending: false }),
   ]);
 
   const tab = typeof sp.tab === "string" ? sp.tab : "overview";
@@ -97,6 +100,17 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
 
           {tab === "overview" && (
             <div className="space-y-4">
+              {(bookings.data ?? []).length > 0 && (
+                <Panel title="Consultation bookings" bodyClassName="p-0">
+                  <ul className="divide-y divide-line">{(bookings.data ?? []).map((b) => (
+                    <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                      <span className="min-w-0"><span className="font-mono text-xs font-semibold">{b.code}</span> · {fmtDateTime(b.preferred_at)} IST · {titleCase(b.consultation_type)} <StatusPill status={b.status} />
+                        <span className="block text-xs text-muted">Booked {fmtDateTime(b.created_at)}{b.notes && <> · “{b.notes}”</>}</span></span>
+                      {canEdit && <ConsultationActions id={b.id} code={b.code} status={b.status} {...splitIst(b.preferred_at)} />}
+                    </li>
+                  ))}</ul>
+                </Panel>
+              )}
               <Panel title="Personal information">
                 <KV items={[
                   { label: "Full name", value: lead.full_name }, { label: "Mobile", value: <a href={`tel:${lead.mobile}`} className="text-brand-700">{lead.mobile}</a> },
@@ -175,6 +189,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
               <Row label="Reference" value={lead.reference} />
               <Row label="Next follow-up" value={lead.next_follow_up_at ? <span className={new Date(lead.next_follow_up_at) < new Date() ? "font-semibold text-danger" : ""}>{fmtDateTime(lead.next_follow_up_at)}<br /><span className="text-xs font-normal text-muted">{relativeTime(lead.next_follow_up_at)}</span></span> : null} />
               <Row label="Last contacted" value={lead.last_contacted_at ? relativeTime(lead.last_contacted_at) : "Never"} />
+              <Row label="Last enquiry" value={lead.last_enquiry_at ? fmtDateTime(lead.last_enquiry_at) : null} />
               <Row label="Created" value={fmtDateTime(lead.created_at)} />
               <Row label="Created by" value={lead.created_by ? config.staffName(lead.created_by) : "Website"} />
               <Row label="In stage since" value={lead.stage_changed_at ? relativeTime(lead.stage_changed_at) : null} />
